@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-08",
+  "notes": "Chỉ bổ sung nội dung đã kiểm tra. Mỗi nhóm bài phải có source.name, source.url (HTTPS) và source.checkedAt (YYYY-MM-DD). Mỗi mục phải có en, vi; IPA nếu có phải nằm trong dấu /.../.",
+  "kidsChunks": [],
+  "adultChunks": []
+}
