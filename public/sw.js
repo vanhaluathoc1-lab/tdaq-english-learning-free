@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tdaq-shell-v6-kokoro-auto-20261208-4';
+const CACHE_NAME = 'tdaq-shell-v7-universal-tts4-20261208-1';
 const SHELL = [
   './',
   './index.html',

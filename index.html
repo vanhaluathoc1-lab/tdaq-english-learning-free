@@ -103,6 +103,7 @@
         #audio-status[data-state="error"] { color: #be123c; }
         #audio-status[data-state="warning"] { color: #a16207; }
         #audio-status[data-state="success"] { color: #047857; }
+        [data-en="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
         #lookup-popover {
             position: fixed; z-index: 9998; width: min(350px, calc(100vw - 24px));
             background: #ffffff; border: 3px solid #0284c7; border-radius: 20px;
@@ -148,6 +149,9 @@
         <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
             <span id="lookup-repeat-status" class="text-xs font-extrabold text-sky-700">🔊 3x repeat</span>
             <div class="flex gap-1.5">
+                <button onclick="speakCurrentLookupOnce()" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                    <span class="menu-bilingual"><span>🔊 Listen</span><span class="menu-vi-sub">Nghe 1 lần</span></span>
+                </button>
                 <button onclick="repeatCurrentLookupThreeTimes()" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
                     <span class="menu-bilingual"><span>🔁 3x</span><span class="menu-vi-sub">Đọc 3 lần</span></span>
                 </button>
@@ -233,7 +237,10 @@
                         </optgroup>
                     </select>
                     <button onclick="testAudioNow()" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-2.5 py-0.5 rounded-lg text-[10px] shrink-0">
-                        <span class="menu-bilingual"><span>Test "Dog"</span><span class="menu-vi-sub">Nghe thử</span></span>
+                        <span class="menu-bilingual"><span>Test "Dog"</span><span class="menu-vi-sub">Nghe Kokoro</span></span>
+                    </button>
+                    <button onclick="testSystemAudioNow()" class="btn-3d bg-slate-100 border border-slate-300 text-slate-800 font-cartoon font-extrabold px-2.5 py-0.5 rounded-lg text-[10px] shrink-0">
+                        <span class="menu-bilingual"><span>System Test</span><span class="menu-vi-sub">Giọng dự phòng</span></span>
                     </button>
                     <span id="audio-status" role="status" aria-live="polite" data-state="info" class="font-bold text-[10px] text-slate-600 basis-full">Sẵn sàng. Chạm nút nghe bất kỳ để ứng dụng tự chuẩn bị giọng đọc miễn phí khi cần.</span>
                     <progress id="audio-progress" max="100" value="0" hidden class="w-full h-1.5 rounded-full overflow-hidden accent-sky-600"></progress>
@@ -514,41 +521,46 @@
             try { localStorage.removeItem(key); } catch (_) {}
         }
 
-        // Dự phòng tương thích: chỉ chọn voice được hệ điều hành khai báo en-US.
-        // Giọng này có thể khác nhau giữa thiết bị; Kokoro vẫn là nguồn ưu tiên.
+        // Dự phòng khi module Kokoro chưa tải được: ưu tiên giọng Mỹ, sau đó
+        // chọn giọng tiếng Anh hệ thống tốt nhất và báo locale thực tế.
         function speakWithSystemUS(text, onDone = null) {
             const status = document.getElementById('audio-status');
             const synth = window.speechSynthesis;
             if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
-                if (status) { status.textContent = 'Thiết bị này chưa hỗ trợ bộ máy đọc. Hãy cập nhật Chrome, Edge hoặc Safari.'; status.dataset.state = 'error'; }
+                if (status) { status.textContent = 'Trình duyệt này chưa cung cấp bộ máy đọc tiếng Anh.'; status.dataset.state = 'error'; }
                 if (typeof onDone === 'function') onDone(false);
                 return;
             }
-            synth.cancel();
+            const voices = synth.getVoices ? synth.getVoices() : [];
+            const english = voices.filter(v => /^en(?:-|$)/i.test(v.lang || ''));
+            english.sort((a, b) => {
+                const score = v => (/^en-US$/i.test(v.lang || '') ? 100 : 50)
+                    + (/natural|enhanced|premium|neural/i.test(v.name || '') ? 30 : 0)
+                    + (v.default ? 5 : 0);
+                return score(b) - score(a);
+            });
+            const voice = english[0] || null;
             const utterance = new SpeechSynthesisUtterance(String(text || ''));
-            const chooseVoice = () => {
-                const voices = synth.getVoices ? synth.getVoices() : [];
-                const usVoices = voices.filter(v => /^en-US$/i.test(v.lang || ''));
-                if (usVoices.length) {
-                    utterance.voice = usVoices.find(v => /natural|enhanced|premium/i.test(v.name || '')) || usVoices[0];
-                    utterance.lang = 'en-US';
-                    utterance.rate = 0.9;
-                    if (status) { status.textContent = `Đang dùng giọng en-US có sẵn trên thiết bị (${utterance.voice.name}). Chất giọng tùy thiết bị.`; status.dataset.state = 'warning'; }
-                } else {
-                    utterance.lang = 'en-US';
-                    if (status) { status.textContent = 'Thiết bị không có giọng en-US dự phòng. Đang thử yêu cầu trình duyệt đọc tiếng Anh Mỹ.'; status.dataset.state = 'warning'; }
-                }
-                utterance.onend = () => { if (typeof onDone === 'function') onDone(); };
-                utterance.onerror = () => { if (status) { status.textContent = 'Không phát được giọng đọc trên thiết bị này. Hãy thử Chrome, Edge hoặc Safari mới nhất.'; status.dataset.state = 'error'; } if (typeof onDone === 'function') onDone(false); };
-                try { synth.speak(utterance); } catch (_) { if (typeof onDone === 'function') onDone(false); }
+            utterance.voice = voice;
+            utterance.lang = voice?.lang || 'en-US';
+            utterance.rate = 0.9;
+            utterance.onend = () => { if (typeof onDone === 'function') onDone(); };
+            utterance.onerror = () => {
+                if (status) { status.textContent = 'Không phát được giọng hệ thống trên thiết bị này.'; status.dataset.state = 'error'; }
+                if (typeof onDone === 'function') onDone(false);
             };
-            // iOS/Safari and some desktop browsers populate voices asynchronously.
-            if (synth.getVoices?.().length) chooseVoice();
-            else {
-                let finished = false;
-                const ready = () => { if (finished) return; finished = true; clearTimeout(timer); synth.removeEventListener?.('voiceschanged', ready); chooseVoice(); };
-                const timer = setTimeout(ready, 900);
-                synth.addEventListener?.('voiceschanged', ready, { once: true });
+            if (status) {
+                const locale = voice?.lang || 'en-US (yêu cầu trình duyệt)';
+                status.textContent = `Đang dùng giọng tiếng Anh dự phòng (${locale}); chất giọng tùy thiết bị.`;
+                status.dataset.state = 'warning';
+            }
+            try {
+                synth.cancel();
+                const resumed = synth.resume?.();
+                resumed?.catch?.(() => {});
+                synth.speak(utterance);
+            } catch (_) {
+                if (typeof onDone === 'function') onDone(false);
             }
         }
 
@@ -575,6 +587,10 @@
         }
         function cancelSpeechPlayback() { AudioEngine.cancel(); }
         function testAudioNow() { speakWord('Dog'); }
+        function testSystemAudioNow() {
+            if (window.TDAQKokoro?.speakSystemFallback) return window.TDAQKokoro.speakSystemFallback('Dog');
+            speakWithSystemUS('Dog');
+        }
 
         // ==================== GIẢI NGHĨA TIẾNG ANH (PHÍA TRÊN CHỮ, KHÔNG CHE, TỰ TẮT 3S) ====================
         const LOCAL_DICT = {
@@ -682,6 +698,10 @@
             step();
         }
 
+        function speakCurrentLookupOnce() {
+            if (currentLookupText) speakWord(currentLookupText, 1.05);
+        }
+
         function repeatCurrentLookupThreeTimes() {
             if (currentLookupText) speakRepeatedThreeTimes(currentLookupText);
         }
@@ -764,39 +784,77 @@
         }
 
         function initEnglishOnlyLookup() {
-            let tStart = 0, lpTimer = null, lastPt = { x: window.innerWidth / 2, y: 200 };
+            let longPressTimer = null;
+            let selectionTimer = null;
+            let lastPoint = { x: window.innerWidth / 2, y: 200 };
+            let lastHandledText = '';
+            let lastHandledAt = 0;
+
+            function inspectAndLookup(delay = 260, point = lastPoint) {
+                clearTimeout(selectionTimer);
+                selectionTimer = setTimeout(() => {
+                    const info = getSelectedEnglishRangeInfo();
+                    if (!info) return;
+                    const now = Date.now();
+                    // Android WebView can emit selectionchange, touchend and mouseup for
+                    // the same selection. Do not start three overlapping speech queues.
+                    if (info.text === lastHandledText && now - lastHandledAt < 800) return;
+                    lastHandledText = info.text;
+                    lastHandledAt = now;
+                    triggerEnglishLookup(info.text, info.rect, point.x, point.y);
+                }, delay);
+            }
+
+            document.addEventListener('selectionchange', () => inspectAndLookup(320));
             document.addEventListener('mouseup', e => {
-                if (e.target && e.target.closest('.no-lookup')) return;
-                setTimeout(() => { const info = getSelectedEnglishRangeInfo(); if (info) triggerEnglishLookup(info.text, info.rect, e.clientX, e.clientY); }, 40);
+                if (e.target?.closest?.('.no-lookup')) return;
+                lastPoint = { x: e.clientX || lastPoint.x, y: e.clientY || lastPoint.y };
+                inspectAndLookup(100, lastPoint);
+            });
+            document.addEventListener('keyup', e => {
+                if (e.key === 'Shift' || e.key.startsWith('Arrow')) inspectAndLookup(120);
             });
             document.addEventListener('touchstart', e => {
-                if (e.target && e.target.closest('.no-lookup')) return;
-                tStart = Date.now();
-                if (e.touches && e.touches[0]) lastPt = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-                clearTimeout(lpTimer);
-                lpTimer = setTimeout(() => {
+                if (e.target?.closest?.('.no-lookup')) return;
+                const touch = e.touches?.[0];
+                if (touch) lastPoint = { x: touch.clientX, y: touch.clientY };
+                clearTimeout(longPressTimer);
+                const target = e.target?.closest?.('[data-en="true"]');
+                longPressTimer = setTimeout(() => {
                     const info = getSelectedEnglishRangeInfo();
-                    if (info) { triggerEnglishLookup(info.text, info.rect, lastPt.x, lastPt.y); return; }
-                    const enEl = e.target?.closest ? e.target.closest('[data-en="true"]') : null;
-                    if (enEl) { const txt = (enEl.innerText || '').trim(); if (isPureEnglishSelection(txt)) triggerEnglishLookup(txt, enEl.getBoundingClientRect(), lastPt.x, lastPt.y); }
-                }, 480);
+                    if (info) {
+                        inspectAndLookup(0, lastPoint);
+                        return;
+                    }
+                    // Some embedded browsers suppress native text selection. For a
+                    // clearly marked single English word, still expose the lookup card.
+                    if (target) {
+                        const text = (target.innerText || '').trim();
+                        if (isPureEnglishSelection(text) && text.length <= 80) {
+                            const now = Date.now();
+                            if (text !== lastHandledText || now - lastHandledAt >= 800) {
+                                lastHandledText = text;
+                                lastHandledAt = now;
+                                triggerEnglishLookup(text, target.getBoundingClientRect(), lastPoint.x, lastPoint.y);
+                            }
+                        }
+                    }
+                }, 560);
             }, { passive: true });
             document.addEventListener('touchend', e => {
-                clearTimeout(lpTimer);
-                const dur = Date.now() - tStart;
-                setTimeout(() => {
-                    const info = getSelectedEnglishRangeInfo();
-                    if (info) { triggerEnglishLookup(info.text, info.rect, lastPt.x, lastPt.y); return; }
-                    const pop = document.getElementById('lookup-popover');
-                    if (pop && pop.style.display === 'block' && (!e.target || (!e.target.closest('#lookup-popover') && !e.target.closest('[data-en="true"]'))) && dur < 450) closeLookupPopover();
-                }, 60);
+                clearTimeout(longPressTimer);
+                const touch = e.changedTouches?.[0];
+                if (touch) lastPoint = { x: touch.clientX, y: touch.clientY };
+                inspectAndLookup(180, lastPoint);
             }, { passive: true });
+            document.addEventListener('touchcancel', () => clearTimeout(longPressTimer), { passive: true });
+
             document.addEventListener('click', e => {
                 const pop = document.getElementById('lookup-popover');
                 if (!pop || pop.style.display !== 'block') return;
-                if (e.target && (e.target.closest('#lookup-popover') || e.target.closest('[data-en="true"]'))) return;
-                const sel = window.getSelection ? window.getSelection().toString().trim() : '';
-                if (!sel) closeLookupPopover();
+                if (e.target?.closest?.('#lookup-popover') || e.target?.closest?.('[data-en="true"]')) return;
+                const selected = window.getSelection ? window.getSelection().toString().trim() : '';
+                if (!selected) closeLookupPopover();
             });
         }
 

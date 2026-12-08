@@ -1,5 +1,16 @@
 # Nhật ký cập nhật
 
+## 4.0.0 – Universal Free TTS
+- Giữ Kokoro Q8/WASM làm bộ máy phát âm chính; không thay mô hình hoặc làm mất các bài học, trò chơi và dữ liệu sẵn có.
+- Khởi tạo danh sách giọng đọc hệ thống sớm, theo dõi `voiceschanged`, ưu tiên `en-US`/voice chất lượng cao và chọn voice `en-*` tốt nhất khi thiết bị không có giọng Mỹ.
+- Hiển thị locale thật của giọng dự phòng; không đánh đồng giọng tiếng Anh khác vùng với giọng Mỹ.
+- Bỏ khoảng đợi cố định 1.200 ms trước khi phát voice hệ thống để giảm rủi ro mất user activation trên mobile.
+- Resume AudioContext từ tương tác pointer/touch đầu tiên, đồng thời giữ fallback từ WebAudio sang HTMLAudioElement.
+- Gia cố nhận diện bôi đen văn bản bằng `selectionchange`, `mouseup`, `keyup`, `touchend`; chống tạo nhiều hàng đợi đọc do sự kiện trùng lặp trên Android WebView.
+- Thêm nút `Listen` đọc một lần bên cạnh `3x` và `Stop` trong thẻ tra cứu; thêm `System Test` để kiểm tra giọng hệ thống bằng thao tác chạm trực tiếp.
+- Tăng phiên bản cache app shell để buộc service worker cập nhật sau deploy.
+- Cập nhật hướng dẫn: giọng Kokoro nhất quán khi chạy được; giọng hệ thống dự phòng có thể khác nhau, không thể cam kết âm thanh đồng nhất tuyệt đối trên mọi thiết bị.
+
 ## 3.1.0 – Kokoro US TTS (FREE)
 - Thay TTS hệ điều hành/từ điển làm nguồn phát chính bằng Kokoro chạy trên thiết bị.
 - Chỉ cung cấp voice ID American English; bỏ lựa chọn UK.

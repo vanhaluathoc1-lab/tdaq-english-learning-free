@@ -16,6 +16,8 @@ let modelReady = false;
 let modelLoading = false;
 let preloadPromise = null;
 let dbPromise = null;
+let nativeVoices = [];
+let nativeVoiceListenerReady = false;
 
 const statusNode = () => document.getElementById('audio-status');
 const progressNode = () => document.getElementById('audio-progress');
@@ -223,6 +225,118 @@ async function trimAudioCache(db) {
   });
 }
 
+function refreshNativeVoices() {
+  try {
+    const synth = window.speechSynthesis;
+    nativeVoices = synth?.getVoices?.() || [];
+  } catch (_) {
+    nativeVoices = [];
+  }
+  return nativeVoices;
+}
+
+function initNativeVoiceSupport() {
+  const synth = window.speechSynthesis;
+  if (!synth || nativeVoiceListenerReady) return;
+  nativeVoiceListenerReady = true;
+  refreshNativeVoices();
+  // Android/iOS often populate the voice list asynchronously.
+  synth.addEventListener?.('voiceschanged', refreshNativeVoices);
+}
+
+function chooseNativeEnglishVoice() {
+  const voices = refreshNativeVoices();
+  const english = voices.filter(voice => /^en(?:-|$)/i.test(voice.lang || ''));
+  if (!english.length) return null;
+  const score = voice => {
+    const lang = String(voice.lang || '').toLowerCase();
+    const name = String(voice.name || '').toLowerCase();
+    let value = 0;
+    if (lang === 'en-us') value += 100;
+    else if (lang.startsWith('en-')) value += 50;
+    else value += 20;
+    if (/natural|enhanced|premium|neural/.test(name)) value += 30;
+    if (voice.default) value += 5;
+    return value;
+  };
+  return english.sort((a, b) => score(b) - score(a))[0] || null;
+}
+
+function speakWithNativeFallback(text, settings, token) {
+  return new Promise((resolve, reject) => {
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      reject(new Error('SYSTEM_TTS_UNAVAILABLE'));
+      return;
+    }
+
+    // Do not await voiceschanged here: on mobile, waiting can outlive the user's tap.
+    const voice = chooseNativeEnglishVoice();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = voice?.lang || 'en-US';
+    if (voice) utterance.voice = voice;
+    utterance.rate = settings.rate;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    let settled = false;
+    const timeout = Math.min(120000, Math.max(15000, text.length * 220));
+    const timer = setTimeout(() => finish(new Error('SYSTEM_TTS_TIMEOUT')), timeout);
+    const finish = error => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      utterance.onend = null;
+      utterance.onerror = null;
+      if (token !== playbackToken) return resolve(false);
+      if (error) return reject(error);
+      const voiceName = voice?.name || 'giọng mặc định của trình duyệt';
+      const voiceLocale = voice?.lang || 'en-US (yêu cầu)';
+      const isUS = /^en-US$/i.test(voice?.lang || '');
+      if (runtimeNode()) runtimeNode().textContent = `Bộ máy: giọng hệ thống · ${voiceLocale}`;
+      setStatus(
+        isUS
+          ? `✓ Giọng dự phòng Mỹ của thiết bị: ${voiceName}. Chất giọng tùy thiết bị.`
+          : `✓ Giọng tiếng Anh dự phòng: ${voiceName} (${voiceLocale}). Không phải thiết bị nào cũng có giọng Mỹ.`,
+        'warning'
+      );
+      resolve(true);
+    };
+    utterance.onend = () => finish();
+    utterance.onerror = event => {
+      if (event?.error === 'canceled' || event?.error === 'interrupted') {
+        if (token !== playbackToken) return finish();
+      }
+      finish(new Error(`SYSTEM_TTS_${event?.error || 'FAILED'}`));
+    };
+
+    try {
+      synth.cancel();
+      const resumeResult = synth.resume?.();
+      resumeResult?.catch?.(() => {});
+      // Keep speak() as close as possible to the current user interaction.
+      synth.speak(utterance);
+    } catch (error) {
+      finish(error);
+    }
+  });
+}
+
+function speakOnDeviceVoice(text, onDone) {
+  const cleanText = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!cleanText) { if (typeof onDone === 'function') onDone(); return; }
+  cancel();
+  const token = playbackToken;
+  setStatus('Đang thử giọng tiếng Anh có sẵn trên thiết bị…', 'info');
+  speakWithNativeFallback(cleanText, getSettings(), token)
+    .then(success => { if (token === playbackToken && typeof onDone === 'function') onDone(success); })
+    .catch(error => {
+      if (token !== playbackToken) return;
+      setStatus('Thiết bị không phát được giọng tiếng Anh hệ thống: ' + String(error?.message || error), 'error');
+      if (typeof onDone === 'function') onDone(false);
+    });
+}
+
 function unlockAudioContext() {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -406,12 +520,12 @@ function humanError(error) {
   if (message.includes('TEXT_TOO_LONG')) return 'Đoạn văn quá dài. Vui lòng chia thành các đoạn ngắn hơn.';
   if (message.includes('PLAYBACK_CANCELLED')) return 'Đã dừng phát âm thanh.';
   if (message.includes('TTS_REQUEST_TIMEOUT')) return 'Tạo giọng mất quá nhiều thời gian. Hãy kiểm tra mạng, tải mô hình trước bằng Wi-Fi rồi thử lại.';
-  if (/wasm|simd|unsupported|not supported/i.test(message)) return 'Thiết bị không chạy được bộ máy AI cục bộ. Ứng dụng sẽ thử giọng en-US có sẵn trên thiết bị nếu có.';
+  if (/wasm|simd|unsupported|not supported/i.test(message)) return 'Trình duyệt hoặc thiết bị chưa hỗ trợ cấu hình WASM cần thiết cho Kokoro. Ứng dụng đang thử giọng tiếng Anh có sẵn trên thiết bị.';
   if (/fetch|network|failed to load|HTTP|timeout/i.test(message)) {
     return 'Không tải được bộ máy giọng Mỹ. Kiểm tra Internet rồi chạm nghe lại; không cần tải tệp thủ công.';
   }
   if (/memory|allocation|out of memory/i.test(message)) {
-    return 'Thiết bị thiếu bộ nhớ để chạy AI giọng Mỹ. Hãy đóng bớt ứng dụng; hệ thống sẽ thử giọng en-US dự phòng nếu có.';
+    return 'Thiết bị thiếu bộ nhớ để chạy Kokoro. Hãy đóng bớt ứng dụng; hệ thống sẽ thử giọng tiếng Anh có sẵn nếu có.';
   }
   return 'Thiết bị hoặc trình duyệt chưa chạy được mô hình giọng Mỹ. Hãy cập nhật Chrome, Edge hoặc Safari rồi thử lại.';
 }
@@ -458,42 +572,18 @@ async function speak(text, onDone) {
     if (token !== playbackToken || error?.message === 'PLAYBACK_CANCELLED') return;
     console.warn('Kokoro TTS error:', error);
 
-    // Compatibility fallback: if the local neural model is unavailable, use only
-    // a browser/system voice explicitly tagged en-US. Voice quality/name varies by device.
+    // Cross-device fallback: prefer a declared en-US voice, otherwise use the
+    // best English voice the platform exposes and label its actual locale.
     try {
-      const synth = window.speechSynthesis;
-      if (synth && typeof SpeechSynthesisUtterance !== 'undefined') {
-        let voices = synth.getVoices ? synth.getVoices() : [];
-        if (!voices.length && typeof synth.addEventListener === 'function') {
-          await Promise.race([
-            new Promise(resolve => synth.addEventListener('voiceschanged', resolve, { once: true })),
-            new Promise(resolve => setTimeout(resolve, 1200))
-          ]);
-          voices = synth.getVoices ? synth.getVoices() : [];
-        }
-        const usVoices = voices.filter(item => /^en-US$/i.test(item.lang || ''));
-        if (usVoices.length) {
-          const utterance = new SpeechSynthesisUtterance(cleanText);
-          utterance.voice = usVoices.find(item => /natural|enhanced|premium/i.test(item.name || '')) || usVoices[0];
-          utterance.lang = 'en-US';
-          utterance.rate = settings.rate;
-          await new Promise((resolve, reject) => {
-            const timer = setTimeout(() => reject(new Error('SYSTEM_TTS_TIMEOUT')), 120000);
-            utterance.onend = () => { clearTimeout(timer); resolve(); };
-            utterance.onerror = () => { clearTimeout(timer); reject(new Error('SYSTEM_TTS_FAILED')); };
-            synth.cancel();
-            synth.speak(utterance);
-          });
-          if (token === playbackToken) {
-            setStatus(`✓ Giọng dự phòng en-US của thiết bị: ${utterance.voice.name}. Chất giọng tùy thiết bị.`, 'warning');
-            if (typeof onDone === 'function') onDone();
-          }
-          return;
-        }
+      const spoken = await speakWithNativeFallback(cleanText, settings, token);
+      if (spoken && token === playbackToken) {
+        if (typeof onDone === 'function') onDone();
+        return;
       }
     } catch (fallbackError) {
-      console.info('Giọng en-US hệ thống không khả dụng:', fallbackError);
+      console.info('Giọng tiếng Anh hệ thống không khả dụng:', fallbackError);
     }
+    if (token !== playbackToken) return;
 
     // Last-resort fallback for a single word only. It is accepted only when the
     // dictionary audio filename explicitly says US; never take the first random accent.
@@ -610,6 +700,7 @@ function initVoiceControls() {
 
 window.TDAQKokoro = {
   speak,
+  speakSystemFallback: speakOnDeviceVoice,
   cancel,
   preload,
   getVoiceSettings: getSettings,
@@ -618,6 +709,16 @@ window.TDAQKokoro = {
 };
 window.initializeKokoro = () => preload().catch(() => false);
 window.cancelTDAQAudio = cancel;
+
+function primeAudioFromGesture() {
+  // A short, real interaction is the most portable point to resume media on mobile browsers.
+  void unlockAudioContext();
+  initNativeVoiceSupport();
+}
+
+document.addEventListener('pointerdown', primeAudioFromGesture, { capture: true, passive: true });
+document.addEventListener('touchstart', primeAudioFromGesture, { capture: true, passive: true });
+initNativeVoiceSupport();
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initVoiceControls, { once: true });
