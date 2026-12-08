@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0284c7">
+    <meta name="description" content="Học tiếng Anh tương tác cho trẻ em, học sinh và người lớn; luyện từ vựng, phát âm, nghe và ôn tập.">
+    <meta name="application-name" content="Trí Đức & Anh Quân">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Trí Đức và Anh Quân">
+    <title>Học Tiếng Anh cùng Trí Đức và Anh Quân</title>
+    <link id="pwa-manifest-link" rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Baloo 2"', 'cursive'],
+                        body: ['"Be Vietnam Pro"', '"Nunito"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', 'Nunito', sans-serif;
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 2px, transparent 2px);
+            background-size: 32px 32px;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-cartoon { font-family: 'Baloo 2', cursive; }
+        .title-stylized-kids {
+            font-family: 'Baloo 2', cursive;
+            background: linear-gradient(90deg, #0284c7 0%, #db2777 50%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .title-stylized-adult {
+            font-family: 'Baloo 2', cursive;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-3d { transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; }
+        .btn-3d:hover { transform: translateY(-2px) scale(1.01); }
+        .btn-3d:active { transform: translateY(3px) scale(0.98); }
+
+        .btn-yellow { background: linear-gradient(180deg, #FFE066 0%, #FFC107 100%); box-shadow: 0 4px 0 #D97706; }
+        .btn-blue { background: linear-gradient(180deg, #4FC3F7 0%, #0288D1 100%); box-shadow: 0 4px 0 #01579B; }
+        .btn-green { background: linear-gradient(180deg, #81C784 0%, #43A047 100%); box-shadow: 0 4px 0 #1B5E20; }
+        .btn-pink { background: linear-gradient(180deg, #FF80AB 0%, #F50057 100%); box-shadow: 0 4px 0 #880E4F; }
+        .btn-purple { background: linear-gradient(180deg, #CE93D8 0%, #8E24AA 100%); box-shadow: 0 4px 0 #4A148C; }
+
+        .study-board-frame {
+            border-radius: 26px;
+            border: 4px solid #0284c7;
+            box-shadow: 0 10px 24px rgba(2, 132, 199, 0.14);
+            background: #ffffff;
+        }
+        .study-board-kids {
+            border-color: #ec4899;
+            box-shadow: 0 10px 24px rgba(236, 72, 153, 0.14);
+        }
+        .card-cartoon {
+            border-radius: 22px; border: 3px solid #FFFFFF;
+            box-shadow: 0 6px 0 rgba(14, 116, 144, 0.12), 0 10px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .menu-bilingual {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.15;
+        }
+        .menu-vi-sub {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        @keyframes starPop { 0% { transform: scale(0) translateY(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: scale(1.5) translateY(-90px) rotate(180deg); opacity: 0; } }
+        .star-particle { position: fixed; pointer-events: none; z-index: 9999; animation: starPop 1s ease-out forwards; }
+
+        @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.6); } 70% { box-shadow: 0 0 0 14px rgba(225, 29, 72, 0); } 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); } }
+        .mic-recording { background: #e11d48 !important; animation: micPulse 1.2s infinite; }
+
+        canvas.draw-pad { width: 100%; height: 220px; background: #ffffff; border: 3px dashed #f472b6; border-radius: 16px; touch-action: none; cursor: crosshair; display: block; }
+
+        #audio-status[data-state="error"] { color: #be123c; }
+        #audio-status[data-state="warning"] { color: #a16207; }
+        #audio-status[data-state="success"] { color: #047857; }
+        #lookup-popover {
+            position: fixed; z-index: 9998; width: min(350px, calc(100vw - 24px));
+            background: #ffffff; border: 3px solid #0284c7; border-radius: 20px;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22); padding: 12px 14px; display: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-yellow-300 selection:text-slate-900 min-h-screen flex flex-col">
+    <div id="app-update-notice" class="hidden fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:w-auto z-[10000] bg-slate-900 text-white rounded-2xl shadow-2xl p-3 flex items-center gap-3">
+        <span class="text-sm font-bold">✨ Có phiên bản mới của ứng dụng</span>
+        <button onclick="applyAppUpdate()" class="bg-emerald-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl">Cập nhật</button>
+    </div>
+
+    <!-- ==================== Ô GIẢI NGHĨA PHÍA TRÊN CHỮ TIẾNG ANH ==================== -->
+    <div id="lookup-popover" class="no-lookup" role="dialog" aria-label="English Lookup">
+        <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-sky-100">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">English</span>
+                    <span id="lookup-auto-hide-cd" class="text-[10px] font-extrabold text-amber-700">15s</span>
+                </div>
+                <div id="lookup-term" class="font-cartoon text-xl font-extrabold text-sky-950 mt-1 break-words"></div>
+            </div>
+            <button onclick="closeLookupPopover()" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-700 font-extrabold text-slate-600 shrink-0">✕</button>
+        </div>
+
+        <div class="mt-2 space-y-1.5 text-xs sm:text-sm">
+            <div>
+                <span class="font-bold text-slate-500">Nghĩa tham khảo:</span>
+                <span id="lookup-vi" class="font-extrabold text-emerald-700 ml-1">Đang dịch...</span>
+            </div>
+            <div>
+                <span class="font-bold text-slate-500">IPA (US):</span>
+                <span id="lookup-ipa" class="font-mono font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-lg ml-1"></span>
+            </div>
+            <div id="lookup-guide" class="text-xs font-semibold text-slate-700 bg-slate-50 p-2 rounded-xl border border-slate-200"></div>
+            <div class="flex items-center justify-between gap-2 text-[10px] mt-1">
+                <span id="lookup-source" class="text-slate-500">IPA: chưa xác minh</span>
+                <a id="lookup-source-link" href="https://dictionary.cambridge.org/" target="_blank" rel="noopener noreferrer" class="font-extrabold text-sky-700 underline">Tra Cambridge</a>
+            </div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span id="lookup-repeat-status" class="text-xs font-extrabold text-sky-700">🔊 3x repeat</span>
+            <div class="flex gap-1.5">
+                <button onclick="repeatCurrentLookupThreeTimes()" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                    <span class="menu-bilingual"><span>🔁 3x</span><span class="menu-vi-sub">Đọc 3 lần</span></span>
+                </button>
+                <button onclick="stopLookupSpeech()" class="btn-3d bg-slate-200 text-slate-800 font-cartoon font-extrabold px-2 py-1 rounded-xl text-xs">
+                    <span class="menu-bilingual"><span>⏹️</span><span class="menu-vi-sub">Dừng</span></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 1. HEADER ==================== -->
+    <header class="no-lookup bg-white/95 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2">
+            <div class="flex items-center justify-between gap-2">
+                <a href="#top" onclick="switchPortal('kids')" class="flex items-center gap-2 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-400 to-yellow-300 p-1 shadow border border-white flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <circle cx="35" cy="52" r="24" fill="#FFD1A9"/>
+                            <path d="M12 45 Q35 15 58 45" fill="#1E293B"/>
+                            <circle cx="68" cy="55" r="22" fill="#FFDFC4"/>
+                            <path d="M46 46 Q68 20 90 46" fill="#78350F"/>
+                        </svg>
+                    </div>
+                    <span class="title-stylized-kids text-sm sm:text-xl font-extrabold truncate">
+                        Học Tiếng Anh cùng Trí Đức và Anh Quân
+                    </span>
+                </a>
+
+                <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                    <a href="https://giaokhoaonline.com/trang-sach-tieng-anh-global-success/" target="_blank" class="btn-3d bg-sky-100 text-sky-900 border border-sky-300 font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-[11px] sm:text-xs">
+                        <span class="menu-bilingual"><span>📘 Global Success</span><span class="menu-vi-sub">Sách phổ thông</span></span>
+                    </a>
+                    <button onclick="openAutoStudio()" class="btn-3d btn-purple text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-[11px] sm:text-xs">
+                        <span class="menu-bilingual"><span>⚙️ Auto Studio</span><span class="menu-vi-sub">Tự sinh bài</span></span>
+                    </button>
+                    <button id="btn-install-app" onclick="handleInstallApp()" class="btn-3d btn-green text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-[11px] sm:text-xs">
+                        <span class="menu-bilingual"><span>📲 <span id="install-app-label">Install App</span></span><span class="menu-vi-sub">Cài ứng dụng</span></span>
+                    </button>
+                    <div class="bg-amber-100 border border-amber-400 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                        <span class="text-xs sm:text-sm">⭐</span>
+                        <span id="star-count" class="font-cartoon text-xs sm:text-sm font-extrabold text-amber-700">15</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-2">
+                <button id="btn-mode-kids" onclick="switchPortal('kids')" class="btn-3d btn-pink text-white font-cartoon font-extrabold py-1.5 px-2.5 rounded-xl text-xs sm:text-sm">
+                    <span class="menu-bilingual"><span>🧸 Kids & Primary (3–10)</span><span class="menu-vi-sub">Bé & Tiểu học Lớp 1–5</span></span>
+                </button>
+                <button id="btn-mode-adult" onclick="switchPortal('adult')" class="btn-3d bg-white text-sky-800 border-2 border-sky-300 font-cartoon font-extrabold py-1.5 px-2.5 rounded-xl text-xs sm:text-sm">
+                    <span class="menu-bilingual"><span>🎓 Global Success (THCS–THPT) & TOEIC</span><span class="menu-vi-sub">Phổ thông & Người lớn mất gốc</span></span>
+                </button>
+            </div>
+
+            <!-- TTS MIỄN PHÍ: KOKORO NEURAL CHẠY TRỰC TIẾP TRÊN THIẾT BỊ, CHỈ GIỌNG MỸ -->
+            <div class="mt-1.5 pt-1.5 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+                <div class="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
+                    <span class="font-extrabold text-sky-800 shrink-0">🇺🇸 US Voice:</span>
+                    <select id="voice-preset-select" aria-label="Chọn giọng tiếng Anh Mỹ" class="bg-amber-50 border border-amber-300 rounded-lg px-2 py-0.5 font-extrabold text-slate-800 outline-none">
+                        <optgroup label="Giọng nữ Mỹ – American English">
+                            <option value="af_heart" selected>Heart – Nữ Mỹ (gợi ý)</option>
+                            <option value="af_bella">Bella – Nữ Mỹ (gợi ý)</option>
+                            <option value="af_nicole">Nicole – Nữ Mỹ (gợi ý)</option>
+                            <option value="af_sarah">Sarah – Nữ Mỹ</option>
+                            <option value="af_kore">Kore – Nữ Mỹ</option>
+                            <option value="af_aoede">Aoede – Nữ Mỹ</option>
+                            <option value="af_alloy">Alloy – Nữ Mỹ</option>
+                            <option value="af_jessica">Jessica – Nữ Mỹ</option>
+                            <option value="af_nova">Nova – Nữ Mỹ</option>
+                            <option value="af_river">River – Nữ Mỹ</option>
+                            <option value="af_sky">Sky – Nữ Mỹ</option>
+                        </optgroup>
+                        <optgroup label="Giọng nam Mỹ – American English">
+                            <option value="am_michael">Michael – Nam Mỹ (gợi ý)</option>
+                            <option value="am_fenrir">Fenrir – Nam Mỹ (gợi ý)</option>
+                            <option value="am_puck">Puck – Nam Mỹ (gợi ý)</option>
+                            <option value="am_onyx">Onyx – Nam Mỹ</option>
+                            <option value="am_adam">Adam – Nam Mỹ</option>
+                            <option value="am_echo">Echo – Nam Mỹ</option>
+                            <option value="am_eric">Eric – Nam Mỹ</option>
+                            <option value="am_liam">Liam – Nam Mỹ</option>
+                            <option value="am_santa">Santa – Nam Mỹ</option>
+                        </optgroup>
+                    </select>
+                    <button onclick="testAudioNow()" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-2.5 py-0.5 rounded-lg text-[10px] shrink-0">
+                        <span class="menu-bilingual"><span>Test "Dog"</span><span class="menu-vi-sub">Nghe thử</span></span>
+                    </button>
+                    <span id="audio-status" role="status" aria-live="polite" data-state="info" class="font-bold text-[10px] text-slate-600 basis-full">Sẵn sàng. Chạm nút nghe bất kỳ để ứng dụng tự chuẩn bị giọng đọc miễn phí khi cần.</span>
+                    <progress id="audio-progress" max="100" value="0" hidden class="w-full h-1.5 rounded-full overflow-hidden accent-sky-600"></progress>
+                    <span id="audio-runtime" class="basis-full text-[9px] text-slate-500">AI American English chạy trên thiết bị · Không cần API Key hoặc tài khoản thanh toán</span>
+                    <span class="basis-full text-[9px] text-slate-500">Không cần cài thêm phần mềm hoặc tải giọng thủ công. Lần đầu sử dụng, ứng dụng tự tải bộ máy giọng đọc (khoảng 90–120 MB) và lưu trên trình duyệt; nên dùng Wi-Fi.</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <span class="font-extrabold text-sky-800">Speed:</span>
+                    <select id="rate-select" class="bg-sky-50 border border-sky-200 rounded-lg px-1.5 py-0.5 font-bold text-slate-700 outline-none">
+                        <option value="0.7">0.7x (Chậm)</option>
+                        <option value="0.9" selected>0.9x (Vừa)</option>
+                        <option value="1.05">1.05x (Chuẩn)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+        <!-- ==================== KHU VỰC BÉ & TIỂU HỌC GLOBAL SUCCESS ==================== -->
+        <div id="portal-kids" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 space-y-4">
+            <section id="kids-topic-selector-box" class="no-lookup card-cartoon bg-white p-3.5 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                    <h1 class="font-cartoon text-base sm:text-xl font-extrabold text-slate-800">Primary & Global Success (Grades 1–5)</h1>
+                    <span id="kids-level-progress-summary" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+                    <button onclick="selectKidsAge('3-4', this)" class="kids-age-btn btn-3d btn-pink text-white font-cartoon font-extrabold py-2 px-1.5 rounded-xl text-xs sm:text-sm">
+                        <span class="menu-bilingual"><span>👶 Ages 3–4 (Pre-A1)</span><span class="menu-vi-sub">Mầm non làm quen</span></span>
+                    </button>
+                    <button onclick="selectKidsAge('5-7', this)" class="kids-age-btn btn-3d bg-sky-50 text-sky-800 border border-sky-200 font-cartoon font-extrabold py-2 px-1.5 rounded-xl text-xs sm:text-sm">
+                        <span class="menu-bilingual"><span>🧒 Grade 1–2 (Global)</span><span class="menu-vi-sub">Tiểu học Lớp 1–2</span></span>
+                    </button>
+                    <button onclick="selectKidsAge('8-10', this)" class="kids-age-btn btn-3d bg-purple-50 text-purple-800 border border-purple-200 font-cartoon font-extrabold py-2 px-1.5 rounded-xl text-xs sm:text-sm">
+                        <span class="menu-bilingual"><span>👦 Grade 3–5 (Global)</span><span class="menu-vi-sub">Tiểu học Lớp 3–5</span></span>
+                    </button>
+                </div>
+
+                <div id="kids-chunk-pills" class="flex flex-wrap gap-1.5"></div>
+            </section>
+
+            <section id="kids-chunks" class="study-board-frame study-board-kids p-4 sm:p-6 min-h-[68vh] flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-pink-100">
+                        <div>
+                            <h2 id="kids-age-heading" class="font-cartoon text-xl sm:text-2xl font-extrabold text-slate-800"></h2>
+                            <span id="kids-swipe-counter" class="no-lookup text-xs font-extrabold text-pink-600"></span>
+                        </div>
+                        <div class="no-lookup flex flex-wrap items-center gap-1.5">
+                            <button onclick="setKidsInteractMode('listen')" id="kmode-listen" class="btn-3d btn-pink text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                                <span class="menu-bilingual"><span>🔊 Listen</span><span class="menu-vi-sub">Nghe đọc</span></span>
+                            </button>
+                            <button onclick="setKidsInteractMode('spell')" id="kmode-spell" class="btn-3d bg-pink-50 text-pink-800 border border-pink-200 font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                                <span class="menu-bilingual"><span>🔤 Spell</span><span class="menu-vi-sub">Ghép chữ</span></span>
+                            </button>
+                            <button onclick="setKidsInteractMode('match')" id="kmode-match" class="btn-3d bg-pink-50 text-pink-800 border border-pink-200 font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                                <span class="menu-bilingual"><span>🔗 Match</span><span class="menu-vi-sub">Nối hình</span></span>
+                            </button>
+                            <button onclick="setKidsInteractMode('paint')" id="kmode-paint" class="btn-3d bg-pink-50 text-pink-800 border border-pink-200 font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                                <span class="menu-bilingual"><span>🖌️ Paint</span><span class="menu-vi-sub">Tô màu</span></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="kids-board-body"></div>
+                </div>
+
+                <div class="no-lookup mt-5 pt-3 border-t-2 border-pink-100 flex flex-wrap items-center justify-between gap-2">
+                    <button onclick="moveKidsSlide(-1)" class="btn-3d bg-slate-100 text-slate-800 border border-slate-300 font-cartoon font-extrabold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm">
+                        <span class="menu-bilingual"><span>◀ Back</span><span class="menu-vi-sub">Quay lại</span></span>
+                    </button>
+                    <span class="text-[11px] font-bold text-slate-500">Swipe or tap Back / Next</span>
+                    <button onclick="moveKidsSlide(1)" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm">
+                        <span class="menu-bilingual"><span>Next ▶</span><span class="menu-vi-sub">Tiếp theo</span></span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="card-cartoon bg-white p-4 sm:p-6">
+                <h2 class="no-lookup font-cartoon text-lg sm:text-xl font-extrabold text-rose-600 mb-3">🎬 Free Kids English YouTube Channels</h2>
+                <div id="kids-yt-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </section>
+
+            <section id="bang-vang" class="no-lookup card-cartoon bg-white p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <h2 class="font-cartoon text-lg sm:text-xl font-extrabold text-slate-800">🏆 Badges</h2>
+                    <div class="bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-300 min-w-[180px]">
+                        <div class="flex justify-between text-xs font-extrabold text-amber-900 mb-1">
+                            <span>Stars:</span>
+                            <span id="badge-progress-text">15 / 100 ⭐</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-amber-200 rounded-full overflow-hidden">
+                            <div id="badge-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500" style="width:15%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="badges-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3"></div>
+            </section>
+        </div>
+
+        <!-- ==================== KHU VỰC NGƯỜI LỚN, THCS–THPT GLOBAL SUCCESS & TOEIC ==================== -->
+        <div id="portal-adult" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 space-y-4">
+            <section id="adult-topic-selector-box" class="no-lookup card-cartoon bg-gradient-to-r from-sky-700 via-blue-700 to-indigo-800 text-white p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <h1 class="title-stylized-adult text-lg sm:text-2xl font-extrabold text-white">Global Success (THCS–THPT), Foundation & TOEIC</h1>
+                    <span id="adult-level-summary" class="text-xs font-extrabold text-yellow-200 bg-white/15 px-2.5 py-0.5 rounded-full"></span>
+                </div>
+                <div id="adult-chunk-tabs" class="flex flex-wrap gap-1.5"></div>
+            </section>
+
+            <section id="adult-chunk-sec" class="study-board-frame p-4 sm:p-6 min-h-[68vh] flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-sky-100">
+                        <div>
+                            <h2 id="adult-active-topic-title" class="font-cartoon text-xl sm:text-2xl font-extrabold text-sky-950"></h2>
+                            <span id="adult-swipe-counter" class="no-lookup text-xs font-extrabold text-sky-700"></span>
+                        </div>
+                        <div class="no-lookup flex flex-wrap items-center gap-1.5">
+                            <button onclick="setAdultInteractMode('listen')" id="amode-listen" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                                <span class="menu-bilingual"><span>🔊 Listen</span><span class="menu-vi-sub">Nghe đọc</span></span>
+                            </button>
+                            <button onclick="setAdultInteractMode('spell')" id="amode-spell" class="btn-3d bg-sky-50 text-sky-900 border border-sky-200 font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                                <span class="menu-bilingual"><span>🔤 Spell</span><span class="menu-vi-sub">Ghép từ</span></span>
+                            </button>
+                            <button onclick="setAdultInteractMode('match')" id="amode-match" class="btn-3d bg-sky-50 text-sky-900 border border-sky-200 font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                                <span class="menu-bilingual"><span>🔗 Match</span><span class="menu-vi-sub">Nối nghĩa</span></span>
+                            </button>
+                            <button onclick="setAdultInteractMode('note')" id="amode-note" class="btn-3d bg-sky-50 text-sky-900 border border-sky-200 font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs">
+                                <span class="menu-bilingual"><span>✏️ Note</span><span class="menu-vi-sub">Ghi chú</span></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="adult-board-body"></div>
+                </div>
+
+                <div class="no-lookup mt-5 pt-3 border-t-2 border-sky-100 flex flex-wrap items-center justify-between gap-2">
+                    <button onclick="moveAdultSlide(-1)" class="btn-3d bg-slate-100 text-slate-800 border border-slate-300 font-cartoon font-extrabold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm">
+                        <span class="menu-bilingual"><span>◀ Back</span><span class="menu-vi-sub">Quay lại</span></span>
+                    </button>
+                    <span class="text-[11px] font-bold text-slate-500">Swipe or tap Back / Next</span>
+                    <button onclick="moveAdultSlide(1)" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm">
+                        <span class="menu-bilingual"><span>Next ▶</span><span class="menu-vi-sub">Tiếp theo</span></span>
+                    </button>
+                </div>
+            </section>
+
+            <section id="adult-weekly-sec" class="card-cartoon bg-white p-4 sm:p-6">
+                <div class="no-lookup flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 class="font-cartoon text-lg sm:text-xl font-extrabold text-amber-700">📅 Weekly Assessment (Pass ≥ 70%)</h2>
+                    <div class="flex items-center gap-2">
+                        <select id="weekly-select" onchange="renderWeeklyTest()" class="bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1 font-extrabold text-xs">
+                            <option value="w1">Week 1</option>
+                            <option value="w2">Week 2</option>
+                            <option value="w3">Week 3</option>
+                        </select>
+                        <span id="weekly-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">Retry</span>
+                    </div>
+                </div>
+                <div id="weekly-questions-box"></div>
+                <div class="no-lookup flex gap-2 mt-3">
+                    <button onclick="gradeWeeklyTest()" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-4 py-1.5 rounded-xl text-xs">
+                        <span class="menu-bilingual"><span>📊 Submit</span><span class="menu-vi-sub">Nộp bài</span></span>
+                    </button>
+                    <button onclick="renderWeeklyTest()" class="btn-3d bg-slate-200 text-slate-800 font-cartoon font-extrabold px-3.5 py-1.5 rounded-xl text-xs">
+                        <span class="menu-bilingual"><span>🔁 Retry</span><span class="menu-vi-sub">Thi lại</span></span>
+                    </button>
+                </div>
+                <div id="weekly-result-box" class="no-lookup mt-3"></div>
+            </section>
+
+            <section id="adult-ai-sec" class="card-cartoon bg-white p-4 sm:p-6">
+                <h2 class="no-lookup font-cartoon text-lg sm:text-xl font-extrabold text-indigo-800 mb-2.5">🎙️ AI Pronunciation Coach</h2>
+                <input id="ai-target-input" type="text" value="Hello, nice to meet you. My name is Ha." class="w-full border-2 border-sky-300 rounded-xl px-3 py-2 font-extrabold text-sky-950 text-sm mb-2.5">
+                <div class="no-lookup flex items-center gap-2.5 flex-wrap">
+                    <button onclick="speakWord(document.getElementById('ai-target-input').value)" class="btn-3d btn-yellow text-slate-900 font-cartoon font-extrabold px-3.5 py-1.5 rounded-xl text-xs">
+                        <span class="menu-bilingual"><span>🔊 Tap to listen</span><span class="menu-vi-sub">Nghe mẫu</span></span>
+                    </button>
+                    <button id="ai-mic-btn" onclick="runAdultSpeechCheck()" class="w-10 h-10 rounded-full bg-sky-600 text-white text-lg flex items-center justify-center shadow cursor-pointer">🎙️</button>
+                    <span id="ai-mic-status" class="text-xs font-bold text-slate-600">Tap mic & speak</span>
+                </div>
+                <div id="ai-eval-box" class="no-lookup hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div id="ai-eval-score" class="font-cartoon text-base font-extrabold text-emerald-800"></div>
+                    <div id="ai-eval-heard" class="text-xs font-bold text-slate-600 mt-0.5"></div>
+                    <div id="ai-eval-words" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+                </div>
+            </section>
+
+            <section class="card-cartoon bg-white p-4 sm:p-6">
+                <h2 class="no-lookup font-cartoon text-lg sm:text-xl font-extrabold text-rose-700 mb-3">📺 Free English YouTube Channels</h2>
+                <div id="adult-yt-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- ==================== MODAL TỰ CẬP NHẬT & TỰ SẢN SINH ==================== -->
+    <div id="auto-studio-modal" class="no-lookup fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white border-4 border-purple-200 rounded-[28px] max-w-xl w-full p-5 shadow-2xl space-y-3 my-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-cartoon text-xl font-extrabold text-purple-900">⚙️ Auto Content & Generator</h3>
+                <button onclick="closeAutoStudio()" class="w-8 h-8 rounded-xl bg-slate-100 font-extrabold text-slate-700">✕</button>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 space-y-2">
+                <div class="font-extrabold text-xs text-purple-900">✨ Generate New Topic</div>
+                <div class="flex flex-wrap gap-2">
+                    <select id="gen-profile-select" class="bg-white border border-purple-300 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                        <option value="kids_3_4">Kids 3–4 (Toys)</option>
+                        <option value="kids_8_10">Kids 8–10 (Science)</option>
+                        <option value="adult_work">Adults (Meetings)</option>
+                    </select>
+                    <button onclick="generateTailoredLesson()" class="btn-3d btn-purple text-white font-cartoon font-extrabold px-3.5 py-1.5 rounded-xl text-xs">
+                        <span class="menu-bilingual"><span>⚡ Generate</span><span class="menu-vi-sub">Sinh bài</span></span>
+                    </button>
+                </div>
+                <div id="gen-studio-msg" class="text-xs font-extrabold text-emerald-700"></div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                <div class="font-extrabold text-xs text-sky-900">➕ Add Word or Free YouTube Link</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input id="custom-en" type="text" placeholder="English word/phrase" class="bg-white border border-sky-300 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                    <input id="custom-vi" type="text" placeholder="Nghĩa tiếng Việt" class="bg-white border border-sky-300 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                    <input id="custom-emoji" type="text" placeholder="Emoji" value="🌟" class="bg-white border border-sky-300 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="custom-yt-title" type="text" placeholder="YouTube channel/video title" class="bg-white border border-sky-300 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                    <input id="custom-yt-url" type="text" placeholder="https://www.youtube.com/..." class="bg-white border border-sky-300 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button onclick="addCustomItem('kids')" class="btn-3d btn-pink text-white font-cartoon font-extrabold px-3.5 py-1.5 rounded-xl text-xs">
+                        <span class="menu-bilingual"><span>Save Kids</span><span class="menu-vi-sub">Lưu mục Bé</span></span>
+                    </button>
+                    <button onclick="addCustomItem('adult')" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-3.5 py-1.5 rounded-xl text-xs">
+                        <span class="menu-bilingual"><span>Save Adult</span><span class="menu-vi-sub">Lưu phổ thông</span></span>
+                    </button>
+                    <button onclick="resetCustomData()" class="btn-3d bg-slate-200 text-slate-800 font-cartoon font-extrabold px-3 py-1.5 rounded-xl text-xs ml-auto">
+                        <span class="menu-bilingual"><span>Reset</span><span class="menu-vi-sub">Khôi phục</span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CÀI APP ==================== -->
+    <div id="install-guide-modal" class="no-lookup fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+        <div class="bg-white border-4 border-sky-200 rounded-[28px] max-w-md w-full p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-cartoon text-xl font-extrabold text-sky-900">📲 Install App</h3>
+                <button onclick="closeInstallGuide()" class="w-8 h-8 rounded-xl bg-slate-100 font-extrabold text-slate-700">✕</button>
+            </div>
+            <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs font-semibold text-slate-700">
+                <div class="font-extrabold text-sky-900 mb-0.5">📱 iPhone / iPad (Safari):</div>
+                Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>.
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-slate-700">
+                <div class="font-extrabold text-emerald-900 mb-0.5">🤖 Android / Desktop (Chrome / Edge):</div>
+                Tap menu <strong>⋮</strong> → <strong>Install app</strong> or <strong>Add to Home Screen</strong>.
+            </div>
+            <button onclick="closeInstallGuide()" class="btn-3d btn-blue text-white font-cartoon font-extrabold w-full py-2 rounded-xl text-sm">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Lưu dữ liệu an toàn: không làm sập ứng dụng nếu bộ nhớ trình duyệt bị lỗi/đầy.
+        function safeJSONParse(raw, fallback) {
+            try { return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
+        }
+        function safeStorageGet(key, fallback = null) {
+            try { return safeJSONParse(localStorage.getItem(key), fallback); } catch (_) { return fallback; }
+        }
+        function safeStorageSet(key, value) {
+            try { localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value)); return true; }
+            catch (err) { console.warn('Không thể lưu dữ liệu trên thiết bị:', err); return false; }
+        }
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); } catch (_) {}
+        }
+
+        // Dự phòng tương thích: chỉ chọn voice được hệ điều hành khai báo en-US.
+        // Giọng này có thể khác nhau giữa thiết bị; Kokoro vẫn là nguồn ưu tiên.
+        function speakWithSystemUS(text, onDone = null) {
+            const status = document.getElementById('audio-status');
+            const synth = window.speechSynthesis;
+            if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+                if (status) { status.textContent = 'Thiết bị này chưa hỗ trợ bộ máy đọc. Hãy cập nhật Chrome, Edge hoặc Safari.'; status.dataset.state = 'error'; }
+                if (typeof onDone === 'function') onDone(false);
+                return;
+            }
+            synth.cancel();
+            const utterance = new SpeechSynthesisUtterance(String(text || ''));
+            const chooseVoice = () => {
+                const voices = synth.getVoices ? synth.getVoices() : [];
+                const usVoices = voices.filter(v => /^en-US$/i.test(v.lang || ''));
+                if (usVoices.length) {
+                    utterance.voice = usVoices.find(v => /natural|enhanced|premium/i.test(v.name || '')) || usVoices[0];
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.9;
+                    if (status) { status.textContent = `Đang dùng giọng en-US có sẵn trên thiết bị (${utterance.voice.name}). Chất giọng tùy thiết bị.`; status.dataset.state = 'warning'; }
+                } else {
+                    utterance.lang = 'en-US';
+                    if (status) { status.textContent = 'Thiết bị không có giọng en-US dự phòng. Đang thử yêu cầu trình duyệt đọc tiếng Anh Mỹ.'; status.dataset.state = 'warning'; }
+                }
+                utterance.onend = () => { if (typeof onDone === 'function') onDone(); };
+                utterance.onerror = () => { if (status) { status.textContent = 'Không phát được giọng đọc trên thiết bị này. Hãy thử Chrome, Edge hoặc Safari mới nhất.'; status.dataset.state = 'error'; } if (typeof onDone === 'function') onDone(false); };
+                try { synth.speak(utterance); } catch (_) { if (typeof onDone === 'function') onDone(false); }
+            };
+            // iOS/Safari and some desktop browsers populate voices asynchronously.
+            if (synth.getVoices?.().length) chooseVoice();
+            else {
+                let finished = false;
+                const ready = () => { if (finished) return; finished = true; clearTimeout(timer); synth.removeEventListener?.('voiceschanged', ready); chooseVoice(); };
+                const timer = setTimeout(ready, 900);
+                synth.addEventListener?.('voiceschanged', ready, { once: true });
+            }
+        }
+
+        // ==================== AUDIO ENGINE: KOKORO ON-DEVICE, US ONLY ====================
+        // Ưu tiên Kokoro US chạy tại thiết bị; nếu thiết bị không đủ khả năng chạy mô hình,
+        // chỉ dự phòng bằng giọng hệ thống có mã ngôn ngữ en-US. Không gọi dịch vụ trả phí.
+        const AudioEngine = {
+            speak(text, onDone) {
+                if (window.TDAQKokoro?.speak) return window.TDAQKokoro.speak(text, onDone);
+                return speakWithSystemUS(text, onDone);
+            },
+            cancel() { window.TDAQKokoro?.cancel?.(); },
+            status(message, kind = 'info') {
+                const el = document.getElementById('audio-status');
+                if (el) { el.textContent = message; el.dataset.state = kind; }
+            },
+            getVoiceSettings() {
+                return window.TDAQKokoro?.getVoiceSettings?.() || { accent: 'us', languageCode: 'en-US', voice: 'af_heart' };
+            }
+        };
+
+        function speakWord(text, pitch = 1.05, onDone = null) {
+            AudioEngine.speak(text, onDone);
+        }
+        function cancelSpeechPlayback() { AudioEngine.cancel(); }
+        function testAudioNow() { speakWord('Dog'); }
+
+        // ==================== GIẢI NGHĨA TIẾNG ANH (PHÍA TRÊN CHỮ, KHÔNG CHE, TỰ TẮT 3S) ====================
+        const LOCAL_DICT = {
+            hello: { vi: 'Xin chào', ipa: '/həˈloʊ/', guide: 'General American: stress the second syllable; finish with the American /oʊ/ diphthong.' },
+            understand: { vi: 'Hiểu, nắm bắt được', ipa: '/ˌʌndɚˈstænd/', guide: 'General American: stress the final syllable and keep the r-colored vowel.' },
+            improve: { vi: 'Cải thiện, nâng cao', ipa: '/ɪmˈpruːv/', guide: 'Read as "im-pruuv", clear final "v".' },
+            together: { vi: 'Cùng nhau', ipa: '/təˈɡɛðɚ/', guide: 'General American: stress the second syllable; pronounce the final r.' },
+            dog: { vi: 'Con chó', ipa: '/dɔɡ/', guide: 'General American: open back vowel and a clear final /ɡ/.' },
+            cat: { vi: 'Con mèo', ipa: '/kæt/', guide: 'Open "a" sound + soft final "t".' },
+            duck: { vi: 'Con vịt', ipa: '/dʌk/', guide: 'Short "d-u-ck".' },
+            bird: { vi: 'Con chim', ipa: '/bɝd/', guide: 'General American: keep the r-colored vowel; pronounce the final /d/.' },
+            cow: { vi: 'Con bò', ipa: '/kaʊ/', guide: 'Diphthong "ow" as in "now".' },
+            pig: { vi: 'Con lợn / Con heo', ipa: '/pɪɡ/', guide: 'Short "i" + soft final "g".' },
+            horse: { vi: 'Con ngựa', ipa: '/hɔrs/', guide: 'Long "or" + sibilant "s".' },
+            chicken: { vi: 'Con gà', ipa: '/ˈtʃɪk.ɪn/', guide: 'Stress on first syllable "CHICK-en".' },
+            rabbit: { vi: 'Con thỏ', ipa: '/ˈræb.ɪt/', guide: 'Stress on first syllable "RAB-bit".' },
+            apple: { vi: 'Quả táo', ipa: '/ˈæp.əl/', guide: 'Stress on "AP-ple".' },
+            banana: { vi: 'Quả chuối', ipa: '/bəˈnænə/', guide: 'Stress on middle syllable "ba-NA-na".' }
+        };
+
+        let currentLookupText = '', repeatTimerId = null, repeatRemaining = 0, autoDismissTimerId = null, countdownIntervalId = null;
+
+        function estimatePhoneticAndGuide(phrase) {
+            const lowerKey = phrase.trim().toLowerCase().replace(/[^a-z\s'-]/g, '').trim();
+            if (LOCAL_DICT[lowerKey]) return LOCAL_DICT[lowerKey];
+            return {
+                vi: 'Đang tra nghĩa…',
+                ipa: 'Đang tra từ điển…',
+                guide: 'Không tự suy đoán IPA. Hệ thống sẽ hiển thị phiên âm nếu từ điển có dữ liệu.'
+            };
+        }
+
+        async function fetchDictionaryPronunciation(text) {
+            const word = text.trim();
+            if (!/^[a-z][a-z'-]{0,39}$/i.test(word)) return null;
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 6500);
+                let response;
+                try {
+                    response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`,
+                        { signal: controller.signal, headers: { 'Accept': 'application/json' } });
+                } finally { clearTimeout(timer); }
+                if (!response.ok) return null;
+                const entries = await response.json();
+                const phonetics = (entries || []).flatMap(entry => entry.phonetics || []);
+                // Chỉ nhận phiên âm gắn với audio US; không lấy bừa IPA không rõ vùng miền.
+                const usEntry = phonetics.find(p => p.text && p.audio && /(?:-us\.|_us\.|\bus\b)/i.test(p.audio));
+                return usEntry?.text || LOCAL_DICT[word.toLowerCase()]?.ipa || null;
+            } catch (_) { return null; }
+        }
+
+        async function fetchFreeVietnameseTranslation(text) {
+            const key = text.toLowerCase().replace(/[^a-z\s'-]/g, '').trim();
+            if (LOCAL_DICT[key]?.vi) return LOCAL_DICT[key].vi;
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 6500);
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|vi`,
+                    { signal: controller.signal, headers: { 'Accept': 'application/json' } });
+                clearTimeout(timer);
+                if (!res.ok) throw new Error(`Translation HTTP ${res.status}`);
+                const data = await res.json();
+                const tr = data?.responseData?.translatedText;
+                if (tr && !tr.toUpperCase().includes('MYMEMORY WARNING')) return tr;
+            } catch (err) { console.warn('Translation service unavailable:', err); }
+            return 'Chưa có bản dịch đáng tin cậy; vui lòng kiểm tra từ điển.';
+        }
+
+        function stopLookupSpeech() {
+            repeatRemaining = 0;
+            if (repeatTimerId) { clearTimeout(repeatTimerId); repeatTimerId = null; }
+            cancelSpeechPlayback();
+            const st = document.getElementById('lookup-repeat-status');
+            if (st) st.innerText = '⏹️ Stopped';
+        }
+
+        function speakRepeatedThreeTimes(text) {
+            stopLookupSpeech();
+            clearAutoDismissTimers();
+            repeatRemaining = 3;
+            const st = document.getElementById('lookup-repeat-status');
+            function step() {
+                if (repeatRemaining <= 0) {
+                    if (st) st.innerText = '✅ Done (3x)';
+                    startLookupAutoHide();
+                    return;
+                }
+                const n = 4 - repeatRemaining;
+                if (st) st.innerText = `🔊 Repeat ${n}/3...`;
+                repeatRemaining--;
+                speakWord(text, 1.05, (success = true) => {
+                    if (success === false) {
+                        repeatRemaining = 0;
+                        if (st) st.innerText = '⚠️ Không thể phát âm đủ 3 lần trên thiết bị này.';
+                        startLookupAutoHide();
+                    } else if (repeatRemaining > 0) {
+                        repeatTimerId = setTimeout(step, 450);
+                    } else {
+                        if (st) st.innerText = '✅ Done (3x)';
+                        startLookupAutoHide();
+                    }
+                });
+            }
+            step();
+        }
+
+        function repeatCurrentLookupThreeTimes() {
+            if (currentLookupText) speakRepeatedThreeTimes(currentLookupText);
+        }
+
+        function clearAutoDismissTimers() {
+            if (autoDismissTimerId) { clearTimeout(autoDismissTimerId); autoDismissTimerId = null; }
+            if (countdownIntervalId) { clearInterval(countdownIntervalId); countdownIntervalId = null; }
+        }
+
+        function startLookupAutoHide() {
+            clearAutoDismissTimers();
+            let s = 15;
+            const cd = document.getElementById('lookup-auto-hide-cd');
+            if (cd) cd.innerText = `${s}s`;
+            countdownIntervalId = setInterval(() => { s--; if (cd && s >= 0) cd.innerText = `${s}s`; }, 1000);
+            autoDismissTimerId = setTimeout(() => closeLookupPopover(), 15000);
+        }
+
+        function closeLookupPopover() {
+            clearAutoDismissTimers(); stopLookupSpeech();
+            const pop = document.getElementById('lookup-popover');
+            if (pop) pop.style.display = 'none';
+        }
+
+        function isPureEnglishSelection(str) {
+            const t = (str || '').trim();
+            if (!t || t.length > 160) return false;
+            const hasVi = /[àáảãạăằắẳẵặâầấẩẫạđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(t);
+            return /[a-zA-Z]/.test(t) && !hasVi;
+        }
+
+        function positionPopoverAbove(rect, fx, fy) {
+            const pop = document.getElementById('lookup-popover');
+            pop.style.display = 'block';
+            const popW = pop.offsetWidth || Math.min(350, window.innerWidth - 24);
+            const popH = pop.offsetHeight || 180;
+            const cx = rect ? (rect.left + rect.width / 2) : (fx || window.innerWidth / 2);
+            const topY = rect ? (rect.top - popH - 10) : ((fy || 180) - popH - 12);
+            pop.style.left = `${Math.min(Math.max(12, cx - popW / 2), window.innerWidth - popW - 12)}px`;
+            pop.style.top = `${Math.min(Math.max(8, topY), window.innerHeight - popH - 8)}px`;
+        }
+
+        async function triggerEnglishLookup(englishText, rect, fx, fy) {
+            if (!isPureEnglishSelection(englishText)) return;
+            const text = englishText.trim();
+            currentLookupText = text;
+            const info = estimatePhoneticAndGuide(text);
+            document.getElementById('lookup-term').innerText = text;
+            document.getElementById('lookup-vi').innerText = info.vi;
+            document.getElementById('lookup-ipa').innerText = info.ipa;
+            document.getElementById('lookup-guide').innerText = info.guide;
+            document.getElementById('lookup-source').innerText = 'IPA: đang kiểm tra từ điển mở…';
+            document.getElementById('lookup-source-link').href =
+                `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(text.toLowerCase().replace(/\s+/g, '-'))}`;
+            positionPopoverAbove(rect, fx, fy);
+            speakRepeatedThreeTimes(text);
+            const [vi, ipa] = await Promise.all([
+                fetchFreeVietnameseTranslation(text),
+                fetchDictionaryPronunciation(text)
+            ]);
+            if (currentLookupText === text) {
+                document.getElementById('lookup-vi').innerText = vi;
+                if (ipa) {
+                    document.getElementById('lookup-ipa').innerText = ipa;
+                    document.getElementById('lookup-source').innerText = 'IPA tham khảo: Free Dictionary (Wiktionary)';
+                } else {
+                    document.getElementById('lookup-source').innerText = 'Chưa tìm thấy IPA; kiểm tra Cambridge';
+                }
+            }
+        }
+
+        function getSelectedEnglishRangeInfo() {
+            const sel = window.getSelection ? window.getSelection() : null;
+            if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+            const text = sel.toString().trim();
+            if (!isPureEnglishSelection(text)) return null;
+            const el = sel.anchorNode?.nodeType === 1 ? sel.anchorNode : sel.anchorNode?.parentElement;
+            if (el && el.closest('.no-lookup')) return null;
+            return { text, rect: sel.getRangeAt(0).getBoundingClientRect() };
+        }
+
+        function initEnglishOnlyLookup() {
+            let tStart = 0, lpTimer = null, lastPt = { x: window.innerWidth / 2, y: 200 };
+            document.addEventListener('mouseup', e => {
+                if (e.target && e.target.closest('.no-lookup')) return;
+                setTimeout(() => { const info = getSelectedEnglishRangeInfo(); if (info) triggerEnglishLookup(info.text, info.rect, e.clientX, e.clientY); }, 40);
+            });
+            document.addEventListener('touchstart', e => {
+                if (e.target && e.target.closest('.no-lookup')) return;
+                tStart = Date.now();
+                if (e.touches && e.touches[0]) lastPt = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                clearTimeout(lpTimer);
+                lpTimer = setTimeout(() => {
+                    const info = getSelectedEnglishRangeInfo();
+                    if (info) { triggerEnglishLookup(info.text, info.rect, lastPt.x, lastPt.y); return; }
+                    const enEl = e.target?.closest ? e.target.closest('[data-en="true"]') : null;
+                    if (enEl) { const txt = (enEl.innerText || '').trim(); if (isPureEnglishSelection(txt)) triggerEnglishLookup(txt, enEl.getBoundingClientRect(), lastPt.x, lastPt.y); }
+                }, 480);
+            }, { passive: true });
+            document.addEventListener('touchend', e => {
+                clearTimeout(lpTimer);
+                const dur = Date.now() - tStart;
+                setTimeout(() => {
+                    const info = getSelectedEnglishRangeInfo();
+                    if (info) { triggerEnglishLookup(info.text, info.rect, lastPt.x, lastPt.y); return; }
+                    const pop = document.getElementById('lookup-popover');
+                    if (pop && pop.style.display === 'block' && (!e.target || (!e.target.closest('#lookup-popover') && !e.target.closest('[data-en="true"]'))) && dur < 450) closeLookupPopover();
+                }, 60);
+            }, { passive: true });
+            document.addEventListener('click', e => {
+                const pop = document.getElementById('lookup-popover');
+                if (!pop || pop.style.display !== 'block') return;
+                if (e.target && (e.target.closest('#lookup-popover') || e.target.closest('[data-en="true"]'))) return;
+                const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+                if (!sel) closeLookupPopover();
+            });
+        }
+
+        function setupPWAManifest() {
+            const link = document.getElementById('pwa-manifest-link');
+            if (link) link.setAttribute('href', './manifest.webmanifest');
+        }
+
+        function showUpdateNotice() {
+            const box = document.getElementById('app-update-notice');
+            if (box) box.classList.remove('hidden');
+        }
+        async function applyAppUpdate() {
+            const reg = window.__tdaqServiceWorkerRegistration;
+            if (reg?.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            else window.location.reload();
+        }
+        async function registerAppUpdates() {
+            if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+            try {
+                const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+                window.__tdaqServiceWorkerRegistration = reg;
+                if (reg.waiting && navigator.serviceWorker.controller) showUpdateNotice();
+                if (reg.waiting && !navigator.serviceWorker.controller) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                reg.addEventListener('updatefound', () => {
+                    const worker = reg.installing;
+                    if (!worker) return;
+                    worker.addEventListener('statechange', () => {
+                        if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdateNotice();
+                    });
+                });
+                const check = () => reg.update().catch(() => {});
+                setTimeout(check, 3000);
+                setInterval(check, 60 * 60 * 1000);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') check();
+                });
+                let reloading = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (!reloading) { reloading = true; window.location.reload(); }
+                });
+            } catch (err) {
+                console.warn('PWA update registration failed:', err);
+            }
+        }
+
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('install-app-label').innerText = 'Install App'; });
+        window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; document.getElementById('install-app-label').innerText = 'Installed'; });
+        async function handleInstallApp() {
+            if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) { alert('App is already installed.'); return; }
+            if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; return; }
+            const m = document.getElementById('install-guide-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeInstallGuide() { const m = document.getElementById('install-guide-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        const DEFAULT_KIDS_CHUNKS = {
+            '3-4': {
+                label: 'Pre-A1 Starters (Ages 3–4)',
+                chunks: [
+                    { name: '1. Animals', viSub: 'Con vật', items: [{ emoji: '🐶', en: 'Dog', vi: 'Con chó' }, { emoji: '🐱', en: 'Cat', vi: 'Con mèo' }, { emoji: '🦆', en: 'Duck', vi: 'Con vịt' }, { emoji: '🐟', en: 'Fish', vi: 'Con cá' }] },
+                    { name: '2. Fruits', viSub: 'Trái cây', items: [{ emoji: '🍎', en: 'Apple', vi: 'Quả táo' }, { emoji: '🍌', en: 'Banana', vi: 'Quả chuối' }, { emoji: '🍊', en: 'Orange', vi: 'Quả cam' }, { emoji: '🍇', en: 'Grapes', vi: 'Chùm nho' }] },
+                    { name: '3. Colors', viSub: 'Màu sắc', items: [{ emoji: '🔴', en: 'Red', vi: 'Màu đỏ' }, { emoji: '🔵', en: 'Blue', vi: 'Xanh dương' }, { emoji: '🟡', en: 'Yellow', vi: 'Màu vàng' }, { emoji: '🟢', en: 'Green', vi: 'Màu xanh lá' }] }
+                ]
+            },
+            '5-7': {
+                label: 'Global Success Grade 1–2',
+                chunks: [
+                    { name: '1. Classroom & School', viSub: 'Trường lớp', items: [{ emoji: '🏫', en: 'School', vi: 'Trường học' }, { emoji: '📚', en: 'Book', vi: 'Quyển sách' }, { emoji: '✏️', en: 'Pencil', vi: 'Bút chì' }, { emoji: '🎒', en: 'Backpack', vi: 'Cặp sách' }] },
+                    { name: '2. Family & Home', viSub: 'Gia đình & Nhà', items: [{ emoji: '👨', en: 'Father', vi: 'Bố' }, { emoji: '👩', en: 'Mother', vi: 'Mẹ' }, { emoji: '🏠', en: 'House', vi: 'Ngôi nhà' }, { emoji: '🛏️', en: 'Bed', vi: 'Giường ngủ' }] },
+                    { name: '3. Food & Drinks', viSub: 'Đồ ăn & Đồ uống', items: [{ emoji: '🥛', en: 'Milk', vi: 'Sữa tươi' }, { emoji: '🍞', en: 'Bread', vi: 'Bánh mì' }, { emoji: '🥚', en: 'Egg', vi: 'Quả trứng' }, { emoji: '🧃', en: 'Juice', vi: 'Nước ép' }] }
+                ]
+            },
+            '8-10': {
+                label: 'Global Success Grade 3–5',
+                chunks: [
+                    { name: '1. Jobs & Roles', viSub: 'Nghề nghiệp', items: [{ emoji: '👨‍⚕️', en: 'Doctor', vi: 'Bác sĩ' }, { emoji: '👩‍🏫', en: 'Teacher', vi: 'Giáo viên' }, { emoji: '🚒', en: 'Firefighter', vi: 'Lính cứu hỏa' }, { emoji: '👨‍🍳', en: 'Chef', vi: 'Đầu bếp' }] },
+                    { name: '2. Sports & Hobbies', viSub: 'Thể thao & Sở thích', items: [{ emoji: '⚽', en: 'Football', vi: 'Bóng đá' }, { emoji: '🏊', en: 'Swimming', vi: 'Bơi lội' }, { emoji: '🚴', en: 'Cycling', vi: 'Đạp xe' }, { emoji: '🎨', en: 'Painting', vi: 'Vẽ tranh' }] },
+                    { name: '3. Weather & Town', viSub: 'Thời tiết & Thị trấn', items: [{ emoji: '☀️', en: 'Sunny', vi: 'Nắng ấm' }, { emoji: '🌧️', en: 'Rainy', vi: 'Mưa' }, { emoji: '🏛️', en: 'Library', vi: 'Thư viện' }, { emoji: '🏞️', en: 'Park', vi: 'Công viên' }] }
+                ]
+            }
+        };
+
+        const DEFAULT_ADULT_CHUNKS = [
+            { id: 'ac1', title: '1. Basic Greetings (CEFR A1)', viSub: 'Chào hỏi & Cơ bản', words: [{ en: 'Hello', ipa: '/həˈloʊ/', vi: 'Xin chào', ex: 'Hello! Nice to meet you.' }, { en: 'Understand', ipa: '/ˌʌndɚˈstænd/', vi: 'Hiểu được', ex: 'I understand this lesson.' }, { en: 'Improve', ipa: '/ɪmˈpruːv/', vi: 'Cải thiện', ex: 'Practice daily to improve.' }, { en: 'Together', ipa: '/təˈɡɛðɚ/', vi: 'Cùng nhau', ex: 'Let us learn together.' }], quiz: [{ q: '1. "Understand" means:', opts: ['Hiểu được', 'Trì hoãn', 'Ký tên'], ans: 0 }, { q: '2. "Together" means:', opts: ['Cùng nhau', 'Một mình', 'Buổi tối'], ans: 0 }] },
+            { id: 'ac2', title: '2. Office & Meetings (CEFR A2)', viSub: 'Công sở & Họp hành', words: [{ en: 'Schedule', ipa: '/ˈskedʒuːl/', vi: 'Lịch trình', ex: 'Let us schedule a meeting.' }, { en: 'Report', ipa: '/rɪˈpɔrt/', vi: 'Báo cáo', ex: 'Submit the report on time.' }, { en: 'Confirm', ipa: '/kənˈfɝm/', vi: 'Xác nhận', ex: 'Please confirm your attendance.' }, { en: 'Deadline', ipa: '/ˈdedlaɪn/', vi: 'Hạn chót', ex: 'The deadline is Friday.' }], quiz: [{ q: '1. "Deadline" means:', opts: ['Hạn chót', 'Hóa đơn', 'Phòng họp'], ans: 0 }, { q: '2. "Confirm" means:', opts: ['Xác nhận', 'Hủy bỏ', 'Dời lịch'], ans: 0 }] },
+            { id: 'ac3', title: '3. TOEIC Business & Finance', viSub: 'Tài chính & TOEIC', words: [{ en: 'Invoice', ipa: '/ˈɪnvɔɪs/', vi: 'Hóa đơn', ex: 'Send the invoice to finance.' }, { en: 'Postpone', ipa: '/poʊstˈpoʊn/', vi: 'Trì hoãn', ex: 'We postponed the seminar.' }, { en: 'Available', ipa: '/əˈveɪləbl/', vi: 'Có sẵn / rảnh', ex: 'Are you available at 3 PM?' }, { en: 'Approve', ipa: '/əˈpruːv/', vi: 'Phê duyệt', ex: 'The manager approved the plan.' }], quiz: [{ q: '1. "Postpone" means:', opts: ['Trì hoãn / dời lịch', 'Phê duyệt', 'Thanh toán'], ans: 0 }, { q: '2. "Invoice" means:', opts: ['Hóa đơn', 'Hộ chiếu', 'Triệu chứng'], ans: 0 }] },
+            { id: 'ac4', title: '4. Global Success THCS (Grades 6–9)', viSub: 'THCS Lớp 6–9', words: [{ en: 'Community', ipa: '/kəˈmjuː.nə.ti/', vi: 'Cộng đồng', ex: 'Join community service activities.' }, { en: 'Tradition', ipa: '/trəˈdɪʃ.ən/', vi: 'Truyền thống', ex: 'Protect local traditions.' }, { en: 'Environment', ipa: '/ɪnˈvaɪ.rən.mənt/', vi: 'Môi trường', ex: 'Keep our environment clean.' }, { en: 'Volunteer', ipa: '/ˌvɑlənˈtɪr/', vi: 'Tình nguyện viên', ex: 'Students work as volunteers.' }], quiz: [{ q: '1. "Environment" means:', opts: ['Môi trường', 'Biên lai', 'Hành lý'], ans: 0 }, { q: '2. "Tradition" means:', opts: ['Truyền thống', 'Mật khẩu', 'Triệu chứng'], ans: 0 }] },
+            { id: 'ac5', title: '5. Global Success THPT (Grades 10–12)', viSub: 'THPT Lớp 10–12', words: [{ en: 'Sustainable', ipa: '/səˈsteɪ.nə.bəl/', vi: 'Bền vững', ex: 'Sustainable development matters.' }, { en: 'Innovation', ipa: '/ˌɪn.əˈveɪ.ʃən/', vi: 'Đổi mới sáng tạo', ex: 'Digital innovation transforms work.' }, { en: 'Heritage', ipa: '/ˈher.ɪ.tɪdʒ/', vi: 'Di sản', ex: 'Preserve cultural heritage.' }, { en: 'Adaptability', ipa: '/əˌdæp.təˈbɪl.ə.ti/', vi: 'Khả năng thích ứng', ex: 'Adaptability is a key skill.' }], quiz: [{ q: '1. "Sustainable" means:', opts: ['Bền vững', 'Trì hoãn', 'Vé tàu'], ans: 0 }, { q: '2. "Heritage" means:', opts: ['Di sản', 'Hóa đơn', 'Số dư'], ans: 0 }] },
+            { id: 'ac6', title: '6. Public Service & Healthcare', viSub: 'Hành chính & Y tế', words: [{ en: 'Document', ipa: '/ˈdɑkjəmənt/', vi: 'Tài liệu, hồ sơ', ex: 'Bring your documents.' }, { en: 'Application', ipa: '/ˌæp.lɪˈkeɪ.ʃən/', vi: 'Đơn đề nghị', ex: 'Submit the application online.' }, { en: 'Hospital', ipa: '/ˈhɑspɪtəl/', vi: 'Bệnh viện', ex: 'Go to the hospital.' }, { en: 'Medicine', ipa: '/ˈmed.ɪ.sən/', vi: 'Thuốc điều trị', ex: 'Take medicine after meals.' }], quiz: [{ q: '1. "Medicine" means:', opts: ['Thuốc điều trị', 'Hành lý', 'Hóa đơn'], ans: 0 }, { q: '2. "Document" means:', opts: ['Tài liệu, hồ sơ', 'Giảm giá', 'Khởi hành'], ans: 0 }] }
+        ];
+
+        const DEFAULT_KIDS_YT = [
+            { title: 'British Council LearnEnglish Kids', badge: 'Cambridge / UK', desc: 'Stories, songs and free kids English resources.', url: 'https://www.youtube.com/@BritishCouncilLearnEnglishKids' },
+            { title: 'Super Simple Songs', badge: 'Ages 3–6', desc: 'Slow, clear kids songs and vocabulary.', url: 'https://www.youtube.com/@SuperSimpleSongs' },
+            { title: 'English Singsing', badge: 'Ages 5–9', desc: 'Short animated dialogues and conversations.', url: 'https://www.youtube.com/@EnglishSingsing9' }
+        ];
+        const DEFAULT_ADULT_YT = [
+            { title: 'BBC Learning English', badge: 'UK / CEFR', desc: '6-minute English, pronunciation and vocabulary.', url: 'https://www.youtube.com/@bbclearningenglish' },
+            { title: 'VOA Learning English', badge: 'US Slow English', desc: 'Slow-paced listening for foundational learners.', url: 'https://www.youtube.com/@voalearningenglish' },
+            { title: 'Global Success Textbook Portal', badge: 'SGK Phổ thông', desc: 'Reference overview of Global Success textbooks.', url: 'https://giaokhoaonline.com/trang-sach-tieng-anh-global-success/' }
+        ];
+        const GENERATED_TEMPLATES = {
+            kids_3_4: { ageKey: '3-4', chunkName: '4. Shapes & Weather', viSub: 'Hình khối & Thời tiết', items: [{ emoji: '⭐', en: 'Star', vi: 'Ngôi sao' }, { emoji: '❤️', en: 'Heart', vi: 'Trái tim' }, { emoji: '☀️', en: 'Sun', vi: 'Mặt trời' }, { emoji: '🌧️', en: 'Rain', vi: 'Cơn mưa' }] },
+            kids_8_10: { ageKey: '8-10', chunkName: '4. Science & Space', viSub: 'Khoa học & Vũ trụ', items: [{ emoji: '🌍', en: 'Earth', vi: 'Trái Đất' }, { emoji: '🚀', en: 'Rocket', vi: 'Tên lửa' }, { emoji: '🔭', en: 'Telescope', vi: 'Kính thiên văn' }, { emoji: '⚡', en: 'Energy', vi: 'Năng lượng' }] },
+            adult_work: { title: '7. Presentations & Email', viSub: 'Thuyết trình & Email', words: [{ en: 'Presentation', ipa: '/ˌprez.ənˈteɪ.ʃən/', vi: 'Thuyết trình', ex: 'Start the presentation.' }, { en: 'Attachment', ipa: '/əˈtætʃ.mənt/', vi: 'Tệp đính kèm', ex: 'Open the attachment.' }, { en: 'Summary', ipa: '/ˈsʌm.ər.i/', vi: 'Tóm tắt', ex: 'Read the summary.' }, { en: 'Update', ipa: '/ʌpˈdeɪt/', vi: 'Cập nhật', ex: 'Update the status.' }], quiz: [{ q: '1. "Presentation" means:', opts: ['Thuyết trình', 'Biên lai', 'Mật khẩu'], ans: 0 }] }
+        };
+        const badgesList = [
+            { id: 'explorer', name: 'Explorer', viSub: 'Khám phá', requiredStars: 15, icon: '🧭' },
+            { id: 'bee', name: 'Busy Bee', viSub: 'Chăm chỉ', requiredStars: 30, icon: '🐝' },
+            { id: 'superstar', name: 'Superstar', viSub: 'Ngôi sao', requiredStars: 50, icon: '🌟' },
+            { id: 'master', name: 'English Master', viSub: 'Thành thạo', requiredStars: 100, icon: '👑' }
+        ];
+        const WEEKLY_TESTS = {
+            w1: { title: 'Week 1', remedyId: 'adult-chunk-sec', remedyLabel: 'Topic 1', questions: [{ q: '1. "Hello! Nice to meet you." is used for:', opts: ['Greeting', 'Farewell', 'Error'], ans: 0 }, { q: '2. "Understand" means:', opts: ['Hiểu được', 'Trì hoãn', 'Ký tên'], ans: 0 }] },
+            w2: { title: 'Week 2', remedyId: 'adult-chunk-sec', remedyLabel: 'Topic 2–3', questions: [{ q: '1. "Deadline" means:', opts: ['Hạn chót', 'Bản sao', 'Ghế ngồi'], ans: 0 }, { q: '2. "Confirm" means:', opts: ['Xác nhận', 'Hủy bỏ', 'Dời lịch'], ans: 0 }] },
+            w3: { title: 'Week 3', remedyId: 'adult-chunk-sec', remedyLabel: 'Global Success', questions: [{ q: '1. "Environment" means:', opts: ['Môi trường', 'Hành lý', 'Số dư'], ans: 0 }, { q: '2. "Heritage" means:', opts: ['Di sản', 'Giảm giá', 'Khởi hành'], ans: 0 }] }
+        };
+
+        function mergeByKey(defaultItems, savedItems, keyOf, mergeItem) {
+            const result = (defaultItems || []).map(item => ({ ...item }));
+            (savedItems || []).forEach(saved => {
+                const key = keyOf(saved);
+                const index = result.findIndex(item => keyOf(item) === key);
+                if (index < 0) result.push({ ...saved });
+                else result[index] = mergeItem ? mergeItem(result[index], saved) : { ...result[index], ...saved };
+            });
+            return result;
+        }
+        function mergeStoreWithDefaults(saved) {
+            if (!saved) return {
+                kidsChunks: JSON.parse(JSON.stringify(DEFAULT_KIDS_CHUNKS)),
+                adultChunks: JSON.parse(JSON.stringify(DEFAULT_ADULT_CHUNKS)),
+                kidsYT: JSON.parse(JSON.stringify(DEFAULT_KIDS_YT)),
+                adultYT: JSON.parse(JSON.stringify(DEFAULT_ADULT_YT))
+            };
+            const kidsChunks = {};
+            [...new Set([...Object.keys(DEFAULT_KIDS_CHUNKS), ...Object.keys(saved.kidsChunks || {})])].forEach(age => {
+                const base = DEFAULT_KIDS_CHUNKS[age] || { label: saved.kidsChunks?.[age]?.label || age, chunks: [] };
+                const user = saved.kidsChunks?.[age] || { chunks: [] };
+                kidsChunks[age] = {
+                    ...base, ...user,
+                    chunks: mergeByKey(base.chunks, user.chunks, x => x.name,
+                        (a, b) => ({ ...a, ...b, items: mergeByKey(a.items, b.items, x => (x.en || '').toLowerCase()) }))
+                };
+            });
+            const adultChunks = mergeByKey(DEFAULT_ADULT_CHUNKS, saved.adultChunks,
+                x => x.id || x.title,
+                (a, b) => ({ ...a, ...b, words: mergeByKey(a.words, b.words, x => (x.en || '').toLowerCase()) }));
+            return {
+                kidsChunks, adultChunks,
+                kidsYT: mergeByKey(DEFAULT_KIDS_YT, saved.kidsYT, x => x.url),
+                adultYT: mergeByKey(DEFAULT_ADULT_YT, saved.adultYT, x => x.url)
+            };
+        }
+        function loadCustomStore() {
+            return mergeStoreWithDefaults(safeStorageGet('tdaq_custom_store_v15', null));
+        }
+        let store = loadCustomStore();
+        function saveCustomStore() { safeStorageSet('tdaq_custom_store_v15', store); }
+
+        let levelRecords = safeStorageGet('tdaq_level_records_v13', {kids:{},adult:{}});
+        function saveLevelRecords() { safeStorageSet('tdaq_level_records_v13', levelRecords); }
+
+        function isVerifiedUpdateEntry(entry) {
+            const source = entry?.source;
+            return !!source?.name && /^https:\/\//i.test(source?.url || '') &&
+                !!source?.checkedAt && !Number.isNaN(Date.parse(source.checkedAt));
+        }
+        function isValidVocabularyItem(item) {
+            if (!item || typeof item.en !== 'string' || !item.en.trim() ||
+                typeof item.vi !== 'string' || !item.vi.trim()) return false;
+            if (item.ipa && !(typeof item.ipa === 'string' && /^\/.*\/$/.test(item.ipa.trim()))) return false;
+            return true;
+        }
+        async function loadRemoteLessonUpdates() {
+            try {
+                const response = await fetch('./data/lesson-updates.json', { cache: 'no-store' });
+                if (!response.ok) return;
+                const payload = await response.json();
+                if (payload.schemaVersion !== 1) return;
+                for (const entry of (payload.kidsChunks || [])) {
+                    const age = String(entry.ageKey || '');
+                    const chunk = entry.chunk;
+                    if (!isVerifiedUpdateEntry(entry) ||
+                        !store.kidsChunks[age] || !chunk?.name || !Array.isArray(chunk.items) ||
+                        !chunk.items.length || !chunk.items.every(isValidVocabularyItem)) continue;
+                    const chunks = store.kidsChunks[age].chunks;
+                    const existing = chunks.find(c => c.name === chunk.name);
+                    if (!existing) chunks.push(chunk);
+                    else existing.items = mergeByKey(existing.items, chunk.items, x => (x.en || '').toLowerCase());
+                }
+                for (const entry of (payload.adultChunks || [])) {
+                    const chunk = entry.chunk;
+                    if (!isVerifiedUpdateEntry(entry) ||
+                        !chunk?.title || !Array.isArray(chunk.words) ||
+                        !chunk.words.length || !chunk.words.every(isValidVocabularyItem)) continue;
+                    const existing = store.adultChunks.find(c => c.id === chunk.id || c.title === chunk.title);
+                    if (!existing) store.adultChunks.push(chunk);
+                    else existing.words = mergeByKey(existing.words, chunk.words, x => (x.en || '').toLowerCase());
+                }
+                saveCustomStore();
+                console.info('Đã kiểm tra gói cập nhật bài học:', payload.updatedAt || 'không ghi ngày');
+            } catch (err) {
+                console.warn('Không tải được gói cập nhật bài học:', err);
+            }
+        }
+
+        function openAutoStudio() { const m = document.getElementById('auto-studio-modal'); m.classList.remove('hidden'); m.classList.add('flex'); document.getElementById('gen-studio-msg').innerText = ''; }
+        function closeAutoStudio() { const m = document.getElementById('auto-studio-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        function generateTailoredLesson() {
+            const key = document.getElementById('gen-profile-select').value, tpl = GENERATED_TEMPLATES[key];
+            if (key === 'adult_work') {
+                if (!store.adultChunks.some(c => c.title === tpl.title)) { store.adultChunks.push({ id: 'gen_' + Date.now(), title: tpl.title, viSub: tpl.viSub, words: tpl.words, quiz: tpl.quiz }); saveCustomStore(); }
+                currentAdultChunkIdx = store.adultChunks.length - 1; currentAdultSlideIdx = 0; adultInEndQuiz = false; switchPortal('adult'); renderAdultChunkTabs(); renderAdultBoard();
+            } else {
+                currentKidsAge = tpl.ageKey; const ageObj = store.kidsChunks[currentKidsAge];
+                if (!ageObj.chunks.some(c => c.name === tpl.chunkName)) { ageObj.chunks.push({ name: tpl.chunkName, viSub: tpl.viSub, items: tpl.items }); saveCustomStore(); }
+                currentKidsChunkIdx = ageObj.chunks.length - 1; currentKidsSlideIdx = 0; kidsInEndQuiz = false; switchPortal('kids'); renderKidsChunkUI();
+            }
+            document.getElementById('gen-studio-msg').innerText = '✅ Done!';
+        }
+
+        function addCustomItem(targetArea) {
+            const en = document.getElementById('custom-en').value.trim(), vi = document.getElementById('custom-vi').value.trim(), emoji = document.getElementById('custom-emoji').value.trim() || '🌟';
+            const ytTitle = document.getElementById('custom-yt-title').value.trim(), ytUrl = document.getElementById('custom-yt-url').value.trim();
+            if (ytTitle && ytUrl.startsWith('http')) { const entry = { title: ytTitle, badge: 'Custom', desc: vi || 'Free video.', url: ytUrl }; if (targetArea === 'kids') store.kidsYT.unshift(entry); else store.adultYT.unshift(entry); }
+            if (en && vi) { if (targetArea === 'kids') store.kidsChunks[currentKidsAge].chunks[currentKidsChunkIdx].items.push({ emoji, en, vi }); else store.adultChunks[currentAdultChunkIdx].words.push({ en, ipa: '/custom/', vi, ex: `Example: ${en}.` }); }
+            saveCustomStore(); renderKidsChunkUI(); renderKidsYT(); renderAdultChunkTabs(); renderAdultBoard(); renderAdultYT();
+            document.getElementById('gen-studio-msg').innerText = '✅ Saved!';
+            document.getElementById('custom-en').value = ''; document.getElementById('custom-vi').value = ''; document.getElementById('custom-yt-title').value = ''; document.getElementById('custom-yt-url').value = '';
+        }
+
+        function resetCustomData() { safeStorageRemove('tdaq_custom_store_v15'); store = loadCustomStore(); currentKidsChunkIdx = 0; currentKidsSlideIdx = 0; kidsInEndQuiz = false; currentAdultChunkIdx = 0; currentAdultSlideIdx = 0; adultInEndQuiz = false; renderKidsChunkUI(); renderKidsYT(); renderAdultChunkTabs(); renderAdultBoard(); renderAdultYT(); }
+
+        let totalStars = Number(safeStorageGet('tdaq_stars', 15)) || 15;
+        let passedWeekly = safeStorageGet('tdaq_weekly_pass', {});
+        let currentKidsAge = '3-4', currentKidsChunkIdx = 0, currentKidsSlideIdx = 0, kidsInEndQuiz = false, kidsInteractMode = 'listen';
+        let currentAdultChunkIdx = 0, currentAdultSlideIdx = 0, adultInEndQuiz = false, adultInteractMode = 'listen';
+
+        function spawnStarConfetti(x, y) {
+            const emojis = ['⭐', '🌟', '✨', '🎉'];
+            for (let i = 0; i < 6; i++) {
+                const el = document.createElement('div'); el.className = 'star-particle text-2xl';
+                el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = `${(x || window.innerWidth / 2) + (Math.random() - 0.5) * 140}px`;
+                el.style.top = `${(y || window.innerHeight / 2) + (Math.random() - 0.5) * 70}px`;
+                document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+            }
+        }
+
+        function updateStarsUI(addedStars, ev) {
+            totalStars += addedStars; safeStorageSet('tdaq_stars', totalStars);
+            document.getElementById('star-count').innerText = totalStars;
+            if (addedStars > 0) spawnStarConfetti(ev?.clientX, ev?.clientY);
+            const pct = Math.min((totalStars / 100) * 100, 100);
+            document.getElementById('badge-progress-text').innerText = `${totalStars} / 100 ⭐`;
+            document.getElementById('badge-progress-bar').style.width = `${pct}%`;
+            renderBadgesGrid();
+        }
+
+        function switchPortal(mode) {
+            closeLookupPopover();
+            const isKids = mode === 'kids';
+            document.getElementById('portal-kids').classList.toggle('hidden', !isKids);
+            document.getElementById('portal-adult').classList.toggle('hidden', isKids);
+            document.getElementById('btn-mode-kids').className = isKids ? 'btn-3d btn-pink text-white font-cartoon font-extrabold py-1.5 px-2.5 rounded-xl text-xs sm:text-sm' : 'btn-3d bg-white text-pink-700 border-2 border-pink-200 font-cartoon font-extrabold py-1.5 px-2.5 rounded-xl text-xs sm:text-sm';
+            document.getElementById('btn-mode-adult').className = !isKids ? 'btn-3d btn-blue text-white font-cartoon font-extrabold py-1.5 px-2.5 rounded-xl text-xs sm:text-sm' : 'btn-3d bg-white text-sky-800 border-2 border-sky-300 font-cartoon font-extrabold py-1.5 px-2.5 rounded-xl text-xs sm:text-sm';
+        }
+
+        function scrollToTopicSelector(targetId) { const el = document.getElementById(targetId); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+        function selectKidsAge(age, btn) {
+            currentKidsAge = age; currentKidsSlideIdx = 0; kidsInEndQuiz = false;
+            const ageData = store.kidsChunks[currentKidsAge];
+            const firstUnpassed = ageData.chunks.findIndex((_, idx) => !levelRecords.kids[`${age}_${idx}`]?.passed);
+            currentKidsChunkIdx = firstUnpassed >= 0 ? firstUnpassed : 0;
+            document.querySelectorAll('.kids-age-btn').forEach(b => { b.className = 'kids-age-btn btn-3d bg-sky-50 text-sky-800 border border-sky-200 font-cartoon font-extrabold py-2 px-1.5 rounded-xl text-xs sm:text-sm'; });
+            if (btn) btn.className = 'kids-age-btn btn-3d btn-pink text-white font-cartoon font-extrabold py-2 px-1.5 rounded-xl text-xs sm:text-sm';
+            renderKidsChunkUI();
+        }
+
+        function setKidsInteractMode(mode) {
+            kidsInteractMode = mode;
+            ['listen', 'spell', 'match', 'paint'].forEach(m => {
+                const b = document.getElementById(`kmode-${m}`);
+                if (!b) return;
+                b.className = m === mode ? 'btn-3d btn-pink text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs' : 'btn-3d bg-pink-50 text-pink-800 border border-pink-200 font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs';
+            });
+            renderKidsBoard();
+        }
+
+        function renderKidsChunkUI() {
+            const ageData = store.kidsChunks[currentKidsAge];
+            const passedCount = ageData.chunks.filter((_, i) => levelRecords.kids[`${currentKidsAge}_${i}`]?.passed).length;
+            document.getElementById('kids-level-progress-summary').innerText = `${passedCount}/${ageData.chunks.length} topics passed`;
+            document.getElementById('kids-chunk-pills').innerHTML = ageData.chunks.map((c, idx) => {
+                const rec = levelRecords.kids[`${currentKidsAge}_${idx}`], isCur = idx === currentKidsChunkIdx;
+                const badge = rec?.passed ? ` ✓` : '';
+                const cls = isCur ? 'btn-pink text-white' : (rec?.passed ? 'bg-emerald-100 text-emerald-800 border border-emerald-400' : 'bg-pink-50 text-pink-700 border border-pink-200');
+                return `<button onclick="currentKidsChunkIdx=${idx}; currentKidsSlideIdx=0; kidsInEndQuiz=false; renderKidsChunkUI();" class="btn-3d ${cls} font-cartoon font-extrabold px-3 py-1 rounded-xl text-xs"><span class="menu-bilingual"><span>${c.name}${badge}</span>${c.viSub ? `<span class="menu-vi-sub">${c.viSub}</span>` : ''}</span></button>`;
+            }).join('');
+            renderKidsBoard();
+        }
+
+        function moveKidsSlide(delta) {
+            const chunk = store.kidsChunks[currentKidsAge].chunks[currentKidsChunkIdx];
+            if (kidsInEndQuiz) return;
+            const nextIdx = currentKidsSlideIdx + delta;
+            if (nextIdx >= chunk.items.length) { kidsInEndQuiz = true; renderKidsBoard(); return; }
+            if (nextIdx < 0) currentKidsSlideIdx = chunk.items.length - 1;
+            else currentKidsSlideIdx = nextIdx;
+            renderKidsBoard();
+        }
+
+        let spellSelection = [], matchedKidsPairs = new Set(), selectedMatchWord = null;
+
+        function renderKidsBoard() {
+            const ageData = store.kidsChunks[currentKidsAge], chunk = ageData.chunks[currentKidsChunkIdx] || ageData.chunks[0];
+            document.getElementById('kids-age-heading').innerText = `${ageData.label} • ${chunk.name}`;
+            const body = document.getElementById('kids-board-body');
+
+            if (kidsInEndQuiz) {
+                document.getElementById('kids-swipe-counter').innerText = `${chunk.items.length}/${chunk.items.length} — Quiz`;
+                renderKidsEndOfTopicQuiz(body, chunk);
+                return;
+            }
+
+            const item = chunk.items[currentKidsSlideIdx] || chunk.items[0];
+            document.getElementById('kids-swipe-counter').innerText = `${currentKidsSlideIdx + 1}/${chunk.items.length}`;
+
+            if (kidsInteractMode === 'listen') {
+                body.innerHTML = `<div class="rounded-2xl bg-pink-50/70 border-2 border-pink-200 p-5 sm:p-8 text-center space-y-4"><div class="no-lookup text-7xl sm:text-8xl">${item.emoji}</div><div data-en="true" onclick="speakWord('${item.en.replace(/'/g, "\\'")}', 1.2)" class="font-cartoon text-4xl sm:text-5xl font-extrabold text-pink-600 cursor-pointer inline-block">${item.en}</div><div class="no-lookup text-lg sm:text-xl font-extrabold text-slate-700">${item.vi}</div><div class="no-lookup pt-2"><button onclick="speakWord('${item.en.replace(/'/g, "\\'")}', 1.2); updateStarsUI(2, event);" class="btn-3d btn-yellow text-slate-900 font-cartoon font-extrabold px-6 py-2.5 rounded-2xl text-sm sm:text-base"><span class="menu-bilingual"><span>🔊 Tap to listen (+2 ⭐)</span><span class="menu-vi-sub">Chạm để nghe phát âm</span></span></button></div></div>`;
+            } else if (kidsInteractMode === 'spell') {
+                spellSelection = []; const letters = item.en.split('').sort(() => Math.random() - 0.5);
+                body.innerHTML = `<div class="rounded-2xl bg-purple-50/70 border-2 border-purple-200 p-5 text-center space-y-4"><div class="no-lookup text-6xl">${item.emoji}</div><div id="spell-target-slot" data-en="true" class="min-h-[48px] font-cartoon text-2xl sm:text-3xl font-extrabold text-sky-900 bg-white border-2 border-purple-300 rounded-2xl px-4 py-2 inline-flex items-center justify-center"></div><div class="flex flex-wrap justify-center gap-2">${letters.map(ch => `<button onclick="pickSpellLetter('${ch.replace(/'/g, "\\'")}', '${item.en.replace(/'/g, "\\'")}', this)" class="no-lookup btn-3d bg-white border-2 border-purple-300 text-purple-900 font-cartoon text-xl font-extrabold w-11 h-11 rounded-xl">${ch}</button>`).join('')}</div><div class="no-lookup flex justify-center gap-2"><button onclick="renderKidsBoard()" class="btn-3d bg-slate-200 text-slate-800 font-cartoon font-extrabold px-4 py-1.5 rounded-xl text-xs"><span class="menu-bilingual"><span>🔄 Reset</span><span class="menu-vi-sub">Làm lại</span></span></button><button onclick="speakWord('${item.en.replace(/'/g, "\\'")}', 1.2)" class="btn-3d btn-blue text-white font-cartoon font-extrabold px-4 py-1.5 rounded-xl text-xs"><span class="menu-bilingual"><span>🔊 Tap to listen</span><span class="menu-vi-sub">Nghe từ</span></span></button></div><div id="spell-result-msg" class="no-lookup font-cartoon text-base font-extrabold text-emerald-700"></div></div>`;
+            } else if (kidsInteractMode === 'match') {
+                matchedKidsPairs.clear(); selectedMatchWord = null; const subset = chunk.items.slice(0, 4), wordsCol = [...subset].sort(() => Math.random() - 0.5), picsCol = [...subset].sort(() => Math.random() - 0.5);
+                body.innerHTML = `<div class="rounded-2xl bg-sky-50/70 border-2 border-sky-200 p-4 space-y-3"><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="space-y-2">${wordsCol.map(w => `<button onclick="selectMatchWord('${w.en.replace(/'/g, "\\'")}', this)" class="km-word-btn w-full py-2.5 px-3 rounded-2xl bg-white border-2 border-sky-300 font-cartoon text-lg font-extrabold text-sky-900"><span data-en="true">${w.en}</span></button>`).join('')}</div><div class="grid grid-cols-2 gap-2.5">${picsCol.map(p => `<button onclick="selectMatchPic('${p.en.replace(/'/g, "\\'")}', this)" class="km-pic-btn py-3 px-2 rounded-2xl bg-white border-2 border-pink-300 text-4xl text-center"><span class="no-lookup">${p.emoji}</span></button>`).join('')}</div></div><div id="km-feedback" class="no-lookup text-center font-cartoon text-base font-extrabold text-emerald-700"></div></div>`;
+            } else if (kidsInteractMode === 'paint') {
+                body.innerHTML = `<div class="rounded-2xl bg-pink-50/60 border-2 border-pink-200 p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="font-cartoon text-xl font-extrabold text-pink-700"><span data-en="true">${item.en}</span> <span class="no-lookup text-sm text-slate-600">(${item.vi})</span></div><div class="no-lookup flex gap-1.5"><button onclick="setPadColor('#ef4444')" class="w-6 h-6 rounded-full bg-red-500 border-2 border-white shadow"></button><button onclick="setPadColor('#f59e0b')" class="w-6 h-6 rounded-full bg-amber-500 border-2 border-white shadow"></button><button onclick="setPadColor('#22c55e')" class="w-6 h-6 rounded-full bg-green-500 border-2 border-white shadow"></button><button onclick="setPadColor('#3b82f6')" class="w-6 h-6 rounded-full bg-blue-500 border-2 border-white shadow"></button><button onclick="clearPad()" class="btn-3d bg-slate-200 text-slate-800 font-cartoon font-extrabold px-2.5 py-0.5 rounded-lg text-xs">Clear</button></div></div><canvas id="kids-canvas" class="draw-pad"></canvas></div>`;
+                setTimeout(() => { initCanvasDraw(); resizePad(); drawKidsShape('star'); }, 50);
+            }
+        }
+
+        function pickSpellLetter(ch, target, btn) {
+            spellSelection.push(ch); btn.disabled = true; btn.classList.add('opacity-40');
+            document.getElementById('spell-target-slot').innerText = spellSelection.join(''); speakWord(ch, 1.15);
+            if (spellSelection.length === target.length) {
+                const msg = document.getElementById('spell-result-msg');
+                if (spellSelection.join('').toLowerCase() === target.toLowerCase()) { msg.innerText = `🎉 Great! ${target} (+5 ⭐)`; speakWord(target, 1.2); updateStarsUI(5); }
+                else { msg.className = 'no-lookup font-cartoon text-base font-extrabold text-rose-600'; msg.innerText = '🙈 Try again!'; }
+            }
+        }
+
+        function selectMatchWord(word, btn) { if (matchedKidsPairs.has(word)) return; selectedMatchWord = word; document.querySelectorAll('.km-word-btn').forEach(b => b.classList.remove('bg-amber-100', 'border-amber-500')); btn.classList.add('bg-amber-100', 'border-amber-500'); speakWord(word, 1.2); }
+        function selectMatchPic(word, btn) { if (!selectedMatchWord || matchedKidsPairs.has(word)) return; const fb = document.getElementById('km-feedback'); if (selectedMatchWord === word) { matchedKidsPairs.add(word); btn.classList.add('bg-emerald-100', 'border-emerald-500'); selectedMatchWord = null; updateStarsUI(4); speakWord('Great job!', 1.2); fb.innerText = `⭐ ${word}`; } else fb.innerText = '🙈 Try again!'; }
+
+        function renderKidsEndOfTopicQuiz(container, chunk) {
+            const quizList = [...chunk.items].sort(() => Math.random() - 0.5).slice(0, 3);
+            container.innerHTML = `<div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 sm:p-6 space-y-4"><div class="no-lookup font-cartoon text-xl font-extrabold text-amber-900">📝 Quiz (${chunk.name})</div><div id="kids-end-quiz-list" class="space-y-3">${quizList.map((target, qIdx) => { const opts = [target]; while (opts.length < 3 && opts.length < chunk.items.length) { const c = chunk.items[Math.floor(Math.random() * chunk.items.length)]; if (!opts.some(x => x.en === c.en)) opts.push(c); } opts.sort(() => Math.random() - 0.5); return `<div class="p-3.5 rounded-2xl bg-white border border-amber-200"><div class="flex items-center justify-between gap-2 mb-2"><span class="no-lookup font-extrabold text-xs sm:text-sm text-slate-800">${qIdx + 1}. <span data-en="true" class="underline">${target.en}</span></span><button onclick="speakWord('${target.en.replace(/'/g, "\\'")}', 1.2)" class="no-lookup btn-3d btn-blue text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs"><span class="menu-bilingual"><span>🔊 Tap to listen</span><span class="menu-vi-sub">Nghe từ</span></span></button></div><div class="grid grid-cols-3 gap-2">${opts.map(o => `<label class="flex flex-col items-center p-2 rounded-xl border border-slate-200 cursor-pointer text-center"><input type="radio" name="keq_${qIdx}" value="${o.en}" data-ans="${target.en}" class="mb-1"><span class="no-lookup text-2xl">${o.emoji}</span><span data-en="true" class="text-xs font-extrabold">${o.en}</span></label>`).join('')}</div></div>`; }).join('')}</div><div class="no-lookup flex flex-wrap gap-2.5"><button onclick="gradeKidsEndOfTopicQuiz(${quizList.length})" class="btn-3d btn-green text-white font-cartoon font-extrabold px-5 py-2 rounded-2xl text-sm"><span class="menu-bilingual"><span>✅ Submit</span><span class="menu-vi-sub">Nộp bài</span></span></button><button onclick="kidsInEndQuiz=false; currentKidsSlideIdx=0; renderKidsBoard();" class="btn-3d bg-slate-200 text-slate-800 font-cartoon font-extrabold px-4 py-2 rounded-2xl text-sm"><span class="menu-bilingual"><span>↩ Back</span><span class="menu-vi-sub">Học lại</span></span></button></div><div id="kids-end-quiz-result" class="no-lookup"></div></div>`;
+        }
+
+        function gradeKidsEndOfTopicQuiz(totalQ) {
+            let ok = 0; for (let i = 0; i < totalQ; i++) { const sel = document.querySelector(`input[name="keq_${i}"]:checked`); if (sel && sel.value === sel.dataset.ans) ok++; }
+            const passed = ok >= Math.ceil(totalQ * 0.6), key = `${currentKidsAge}_${currentKidsChunkIdx}`;
+            levelRecords.kids[key] = { passed: passed || !!levelRecords.kids[key]?.passed, score: Math.max(ok, levelRecords.kids[key]?.score || 0), total: totalQ };
+            saveLevelRecords(); if (passed) updateStarsUI(10); renderKidsChunkUI();
+            const ageData = store.kidsChunks[currentKidsAge], hasNextTopic = currentKidsChunkIdx < ageData.chunks.length - 1;
+            const nextActionBtn = hasNextTopic
+                ? `<button onclick="currentKidsChunkIdx++; currentKidsSlideIdx=0; kidsInEndQuiz=false; renderKidsChunkUI();" class="btn-3d btn-green text-white font-cartoon font-extrabold px-5 py-2 rounded-2xl text-xs sm:text-sm"><span class="menu-bilingual"><span>Next →</span><span class="menu-vi-sub">Bài mới</span></span></button>`
+                : `<button onclick="generateTailoredLesson()" class="btn-3d btn-purple text-white font-cartoon font-extrabold px-5 py-2 rounded-2xl text-xs sm:text-sm"><span class="menu-bilingual"><span>Next →</span><span class="menu-vi-sub">Sinh bài mới</span></span></button>`;
+            document.getElementById('kids-end-quiz-result').innerHTML = `<div class="p-4 rounded-2xl ${passed ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-rose-100 text-rose-900 border border-rose-300'} space-y-2.5 mt-3"><div class="font-cartoon text-lg font-extrabold">${ok}/${totalQ}</div><div class="no-lookup flex flex-wrap gap-2">${nextActionBtn}<button onclick="scrollToTopicSelector('kids-topic-selector-box')" class="btn-3d bg-white text-slate-800 border border-slate-300 font-cartoon font-extrabold px-4 py-2 rounded-2xl text-xs sm:text-sm"><span class="menu-bilingual"><span>📋 Topics</span><span class="menu-vi-sub">Chủ đề khác</span></span></button></div></div>`;
+        }
+
+        function setAdultInteractMode(mode) { adultInteractMode = mode; ['listen', 'spell', 'match', 'note'].forEach(m => { const b = document.getElementById(`amode-${m}`); if (b) b.className = m === mode ? 'btn-3d btn-blue text-white font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs' : 'btn-3d bg-sky-50 text-sky-900 border border-sky-200 font-cartoon font-extrabold px-2.5 py-1 rounded-xl text-xs'; }); renderAdultBoard(); }
+
+        function renderAdultChunkTabs() {
+            const doneCount = store.adultChunks.filter(c => levelRecords.adult[c.id]?.passed).length;
+            document.getElementById('adult-level-summary').innerText = `${doneCount}/${store.adultChunks.length} topics passed`;
+            document.getElementById('adult-chunk-tabs').innerHTML = store.adultChunks.map((ch, idx) => {
+                const rec = levelRecords.adult[ch.id], isCur = idx === currentAdultChunkIdx, badge = rec?.passed ? ` ✓` : '';
+                const cls = isCur ? 'btn-yellow text-slate-900' : (rec?.passed ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-white/90 text-sky-900 border border-white');
+                return `<button onclick="currentAdultChunkIdx=${idx}; currentAdultSlideIdx=0; adultInEndQuiz=false; renderAdultChunkTabs(); renderAdultBoard();" class="btn-3d ${cls} font-cartoon font-extrabold px-3 py-1 rounded-xl text-xs"><span class="menu-bilingual"><span>${ch.title}${badge}</span>${ch.viSub ? `<span class="menu-vi-sub">${ch.viSub}</span>` : ''}</span></button>`;
+            }).join('');
+        }
+
+        function moveAdultSlide(delta) { const ch = store.adultChunks[currentAdultChunkIdx]; if (adultInEndQuiz) return; const nextIdx = currentAdultSlideIdx + delta; if (nextIdx >= ch.words.length) { adultInEndQuiz = true; renderAdultBoard(); return; } if (nextIdx < 0) currentAdultSlideIdx = ch.words.length - 1; else currentAdultSlideIdx = nextIdx; renderAdultBoard(); }
+
+        function renderAdultBoard() {
+            const ch = store.adultChunks[currentAdultChunkIdx] || store.adultChunks[0];
+            document.getElementById('adult-active-topic-title').innerText = ch.title;
+            const body = document.getElementById('adult-board-body');
+            if (adultInEndQuiz) { document.getElementById('adult-swipe-counter').innerText = `${ch.words.length}/${ch.words.length} — Quiz`; renderAdultEndOfTopicQuiz(body, ch); return; }
+            const w = ch.words[currentAdultSlideIdx] || ch.words[0];
+            document.getElementById('adult-swipe-counter').innerText = `${currentAdultSlideIdx + 1}/${ch.words.length}`;
+
+            if (adultInteractMode === 'listen') {
+                body.innerHTML = `<div class="rounded-2xl bg-sky-50/70 border-2 border-sky-200 p-5 sm:p-7 space-y-3"><div data-en="true" onclick="speakWord('${w.en.replace(/'/g, "\\'")}', 1.0)" class="font-cartoon text-3xl sm:text-4xl font-extrabold text-sky-900 cursor-pointer inline-block">${w.en}</div><div data-en="true" class="font-mono text-sm text-emerald-700 font-bold">${w.ipa}</div><div class="no-lookup text-base sm:text-lg font-extrabold text-slate-800">${w.vi}</div><div data-en="true" class="text-sm font-semibold text-slate-600 bg-white p-3 rounded-xl border border-sky-200">${w.ex}</div><div class="no-lookup pt-1"><button onclick="speakWord('${w.en.replace(/'/g, "\\'")}', 1.0); updateStarsUI(2, event);" class="btn-3d btn-yellow text-slate-900 font-cartoon font-extrabold px-5 py-2 rounded-2xl text-xs sm:text-sm"><span class="menu-bilingual"><span>🔊 Tap to listen (+2 ⭐)</span><span class="menu-vi-sub">Chạm để nghe phát âm</span></span></button></div></div>`;
+            } else if (adultInteractMode === 'spell') {
+                spellSelection = []; const letters = w.en.split('').sort(() => Math.random() - 0.5);
+                body.innerHTML = `<div class="rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 p-5 text-center space-y-3"><div class="no-lookup text-sm font-extrabold text-indigo-950">${w.vi}</div><div id="spell-target-slot" data-en="true" class="min-h-[44px] font-cartoon text-2xl font-extrabold text-sky-900 bg-white border-2 border-indigo-300 rounded-2xl px-4 py-1.5 inline-flex items-center justify-center"></div><div class="flex flex-wrap justify-center gap-2">${letters.map(chLetter => `<button onclick="pickSpellLetter('${chLetter.replace(/'/g, "\\'")}', '${w.en.replace(/'/g, "\\'")}', this)" class="no-lookup btn-3d bg-white border-2 border-indigo-300 text-indigo-900 font-cartoon text-lg font-extrabold w-10 h-10 rounded-xl">${chLetter}</button>`).join('')}</div><button onclick="renderAdultBoard()" class="no-lookup btn-3d bg-slate-200 text-slate-800 font-cartoon font-extrabold px-4 py-1 rounded-xl text-xs"><span class="menu-bilingual"><span>🔄 Reset</span><span class="menu-vi-sub">Làm lại</span></span></button><div id="spell-result-msg" class="no-lookup font-cartoon text-sm font-extrabold text-emerald-700"></div></div>`;
+            } else if (adultInteractMode === 'match') {
+                matchedKidsPairs.clear(); selectedMatchWord = null; const pairs = ch.words.slice(0, 4), enShuf = [...pairs].sort(() => Math.random() - 0.5), viShuf = [...pairs].sort(() => Math.random() - 0.5);
+                body.innerHTML = `<div class="rounded-2xl bg-sky-50/70 border-2 border-sky-200 p-4 space-y-3"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="space-y-2">${enShuf.map(p => `<button onclick="selectMatchWord('${p.en.replace(/'/g, "\\'")}', this)" class="km-word-btn w-full py-2 px-3 rounded-xl bg-white border-2 border-sky-300 font-cartoon text-base font-extrabold text-sky-900"><span data-en="true">${p.en}</span></button>`).join('')}</div><div class="space-y-2">${viShuf.map(p => `<button onclick="selectMatchPic('${p.en.replace(/'/g, "\\'")}', this)" class="km-pic-btn no-lookup w-full py-2 px-3 rounded-xl bg-white border-2 border-emerald-300 font-bold text-xs sm:text-sm text-slate-800">${p.vi}</button>`).join('')}</div></div><div id="km-feedback" class="no-lookup text-center font-cartoon text-sm font-extrabold text-emerald-700"></div></div>`;
+            } else if (adultInteractMode === 'note') {
+                body.innerHTML = `<div class="rounded-2xl bg-slate-50 border-2 border-slate-200 p-4 space-y-2.5"><div class="flex items-center justify-between"><span data-en="true" class="font-cartoon text-lg font-extrabold text-sky-900">${w.en} — ${w.ipa}</span><button onclick="clearPad()" class="no-lookup btn-3d bg-slate-200 text-slate-800 font-cartoon font-extrabold px-3 py-1 rounded-xl text-xs">Clear</button></div><canvas id="kids-canvas" class="draw-pad"></canvas></div>`;
+                setTimeout(() => { initCanvasDraw(); resizePad(); }, 50);
+            }
+        }
+
+        function renderAdultEndOfTopicQuiz(container, ch) {
+            container.innerHTML = `<div class="rounded-2xl bg-sky-50 border-2 border-sky-300 p-4 sm:p-6 space-y-3"><div class="no-lookup font-cartoon text-xl font-extrabold text-sky-950">📝 Quiz (${ch.title})</div>${ch.quiz.map((q, qi) => `<div class="p-3 rounded-xl bg-white border border-sky-200"><div class="font-extrabold text-xs sm:text-sm text-slate-800 mb-1.5">${q.q}</div><div class="flex flex-wrap gap-2">${q.opts.map((o, oi) => `<label class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold cursor-pointer"><input type="radio" name="aeq_${qi}" value="${oi}"><span>${o}</span></label>`).join('')}</div></div>`).join('')}<div class="no-lookup flex flex-wrap gap-2"><button onclick="gradeAdultEndOfTopicQuiz()" class="btn-3d btn-green text-white font-cartoon font-extrabold px-5 py-2 rounded-2xl text-xs sm:text-sm"><span class="menu-bilingual"><span>✅ Submit</span><span class="menu-vi-sub">Nộp bài</span></span></button><button onclick="adultInEndQuiz=false; currentAdultSlideIdx=0; renderAdultBoard();" class="btn-3d bg-slate-200 text-slate-800 font-cartoon font-extrabold px-4 py-2 rounded-2xl text-xs sm:text-sm"><span class="menu-bilingual"><span>↩ Back</span><span class="menu-vi-sub">Học lại</span></span></button></div><div id="adult-end-quiz-result" class="no-lookup"></div></div>`;
+        }
+
+        function gradeAdultEndOfTopicQuiz() {
+            const ch = store.adultChunks[currentAdultChunkIdx] || store.adultChunks[0]; let ok = 0; ch.quiz.forEach((q, qi) => { const s = document.querySelector(`input[name="aeq_${qi}"]:checked`); if (s && parseInt(s.value) === q.ans) ok++; });
+            const passed = ok === ch.quiz.length; levelRecords.adult[ch.id] = { passed: passed || !!levelRecords.adult[ch.id]?.passed, score: Math.max(ok, levelRecords.adult[ch.id]?.score || 0), total: ch.quiz.length };
+            saveLevelRecords(); if (passed) updateStarsUI(10); renderAdultChunkTabs();
+            const hasNext = currentAdultChunkIdx < store.adultChunks.length - 1;
+            const nextBtn = hasNext
+                ? `<button onclick="currentAdultChunkIdx++; currentAdultSlideIdx=0; adultInEndQuiz=false; renderAdultChunkTabs(); renderAdultBoard();" class="btn-3d btn-green text-white font-cartoon font-extrabold px-5 py-2 rounded-2xl text-xs sm:text-sm"><span class="menu-bilingual"><span>Next →</span><span class="menu-vi-sub">Bài mới</span></span></button>`
+                : `<button onclick="generateTailoredLesson()" class="btn-3d btn-purple text-white font-cartoon font-extrabold px-5 py-2 rounded-2xl text-xs sm:text-sm"><span class="menu-bilingual"><span>Next →</span><span class="menu-vi-sub">Sinh bài mới</span></span></button>`;
+            document.getElementById('adult-end-quiz-result').innerHTML = `<div class="p-4 rounded-2xl ${passed ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-rose-100 text-rose-900 border border-rose-300'} space-y-2 mt-3"><div class="font-cartoon text-lg font-extrabold">${ok}/${ch.quiz.length}</div><div class="no-lookup flex flex-wrap gap-2">${nextBtn}<button onclick="scrollToTopicSelector('adult-topic-selector-box')" class="btn-3d bg-white text-slate-800 border border-slate-300 font-cartoon font-extrabold px-4 py-2 rounded-2xl text-xs sm:text-sm"><span class="menu-bilingual"><span>📋 Topics</span><span class="menu-vi-sub">Chủ đề khác</span></span></button></div></div>`;
+        }
+
+        function initSwipeGestures() {
+            let startX = 0, startY = 0;
+            ['kids-chunks', 'adult-chunk-sec'].forEach(id => {
+                const el = document.getElementById(id); if (!el) return;
+                el.addEventListener('touchstart', e => { if (e.touches && e.touches[0]) { startX = e.touches[0].clientX; startY = e.touches[0].clientY; } }, { passive: true });
+                el.addEventListener('touchend', e => { const ch = e.changedTouches && e.changedTouches[0]; if (!ch) return; const dx = ch.clientX - startX, dy = ch.clientY - startY; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) { if (id === 'kids-chunks') moveKidsSlide(dx < 0 ? 1 : -1); else moveAdultSlide(dx < 0 ? 1 : -1); } }, { passive: true });
+            });
+        }
+
+        function renderBadgesGrid() { document.getElementById('badges-grid').innerHTML = badgesList.map(b => { const ok = totalStars >= b.requiredStars; return `<div class="rounded-2xl p-3 border-2 ${ok ? 'bg-amber-50 border-amber-300' : 'bg-slate-100 border-slate-200 opacity-75'} text-center"><div class="text-2xl mb-1">${b.icon}</div><h4 class="font-cartoon text-sm font-extrabold">${b.name}</h4><div class="text-[10px] font-bold text-slate-600">${b.viSub || ''}</div><div class="text-[11px] font-bold text-slate-500 mt-0.5">${ok ? '✅ Unlocked' : `🔒 ${b.requiredStars} ⭐`}</div></div>`; }).join(''); }
+        function renderKidsYT() { document.getElementById('kids-yt-grid').innerHTML = store.kidsYT.map(y => `<div class="rounded-2xl border border-pink-200 p-3.5 bg-pink-50/40 flex flex-col justify-between"><div><span class="inline-block bg-pink-100 text-pink-700 font-extrabold text-[10px] px-2 py-0.5 rounded-full mb-1">${y.badge}</span><h3 class="font-cartoon text-base font-extrabold text-slate-800">${y.title}</h3><p class="text-xs font-semibold text-slate-600 mt-0.5">${y.desc}</p></div><a href="${y.url}" target="_blank" class="btn-3d btn-pink text-white font-cartoon font-extrabold text-center py-1.5 rounded-xl text-xs mt-2.5"><span class="menu-bilingual"><span>▶ YouTube</span><span class="menu-vi-sub">Mở kênh</span></span></a></div>`).join(''); }
+        function renderAdultYT() { document.getElementById('adult-yt-grid').innerHTML = store.adultYT.map(y => `<div class="rounded-2xl border border-sky-200 p-3.5 bg-sky-50/40 flex flex-col justify-between"><div><span class="inline-block bg-sky-100 text-sky-800 font-extrabold text-[10px] px-2 py-0.5 rounded-full mb-1">${y.badge}</span><h3 class="font-cartoon text-base font-extrabold text-slate-800">${y.title}</h3><p class="text-xs font-semibold text-slate-600 mt-0.5">${y.desc}</p></div><a href="${y.url}" target="_blank" class="btn-3d btn-blue text-white font-cartoon font-extrabold text-center py-1.5 rounded-xl text-xs mt-2.5"><span class="menu-bilingual"><span>▶ Open Link</span><span class="menu-vi-sub">Xem tài liệu</span></span></a></div>`).join(''); }
+
+        let kidsColor = '#ef4444';
+        function setPadColor(c) { kidsColor = c; }
+        function resizePad() { const c = document.getElementById('kids-canvas'); if (!c || !c.clientWidth) return; const tmp = document.createElement('canvas'); tmp.width = c.width; tmp.height = c.height; tmp.getContext('2d').drawImage(c, 0, 0); c.width = c.clientWidth; c.height = c.clientHeight || 220; c.getContext('2d').drawImage(tmp, 0, 0); }
+        function clearPad() { const c = document.getElementById('kids-canvas'); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+        function drawKidsShape(shape) { clearPad(); const c = document.getElementById('kids-canvas'); if (!c) return; const ctx = c.getContext('2d'), cx = c.width / 2, cy = c.height / 2; ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.setLineDash([8, 6]); if (shape === 'star') { ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 === 0 ? 68 : 30, a = (i * Math.PI) / 5 - Math.PI / 2; if (i === 0) ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); else ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } ctx.closePath(); ctx.stroke(); } ctx.restore(); }
+        function initCanvasDraw() { const c = document.getElementById('kids-canvas'); if (!c) return; const ctx = c.getContext('2d'); let drawing = false, lx = 0, ly = 0; const pt = e => { const r = c.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left) * (c.width / r.width), y: (t.clientY - r.top) * (c.height / r.height) }; }; const down = e => { drawing = true; const p = pt(e); lx = p.x; ly = p.y; }; const move = e => { if (!drawing) return; e.preventDefault(); const p = pt(e); ctx.strokeStyle = kidsColor; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(p.x, p.y); ctx.stroke(); lx = p.x; ly = p.y; }; const up = () => { drawing = false; }; c.addEventListener('mousedown', down); c.addEventListener('mousemove', move); window.addEventListener('mouseup', up); c.addEventListener('touchstart', down, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', up); }
+
+        function initAdultSection() { const firstUnpassed = store.adultChunks.findIndex(ch => !levelRecords.adult[ch.id]?.passed); currentAdultChunkIdx = firstUnpassed >= 0 ? firstUnpassed : 0; currentAdultSlideIdx = 0; adultInEndQuiz = false; renderAdultChunkTabs(); renderAdultBoard(); renderWeeklyTest(); renderAdultYT(); }
+
+        function renderWeeklyTest() { const wKey = document.getElementById('weekly-select').value, wk = WEEKLY_TESTS[wKey], passed = !!passedWeekly[wKey]; const pill = document.getElementById('weekly-status-pill'); pill.className = passed ? 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800' : 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800'; pill.innerText = passed ? 'Passed' : 'Retry'; document.getElementById('weekly-result-box').innerHTML = ''; document.getElementById('weekly-questions-box').innerHTML = wk.questions.map((q, idx) => `<div class="mb-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="font-extrabold text-xs sm:text-sm text-slate-800 mb-1">${q.q}</div>${q.opts.map((o, oi) => `<label class="block mb-1 text-xs font-bold cursor-pointer"><input type="radio" name="wkt_${wKey}_${idx}" value="${oi}" class="mr-1.5"><span>${o}</span></label>`).join('')}</div>`).join(''); }
+
+        function gradeWeeklyTest() { const wKey = document.getElementById('weekly-select').value, wk = WEEKLY_TESTS[wKey]; let ok = 0, ansCount = 0; wk.questions.forEach((q, idx) => { const s = document.querySelector(`input[name="wkt_${wKey}_${idx}"]:checked`); if (s) { ansCount++; if (parseInt(s.value) === q.ans) ok++; } }); const box = document.getElementById('weekly-result-box'); if (ansCount < wk.questions.length) { box.innerHTML = `<div class="p-3 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs">⚠️ Answer all ${wk.questions.length} questions.</div>`; return; } const pct = Math.round((ok / wk.questions.length) * 100); if (pct >= 70) { passedWeekly[wKey] = true; safeStorageSet('tdaq_weekly_pass', passedWeekly); updateStarsUI(25); renderWeeklyTest(); box.innerHTML = `<div class="p-3 rounded-xl bg-emerald-100 text-emerald-900 font-bold text-xs">🎉 Passed (${pct}%).</div>`; } else { passedWeekly[wKey] = false; safeStorageSet('tdaq_weekly_pass', passedWeekly); renderWeeklyTest(); box.innerHTML = `<div class="p-3 rounded-xl bg-rose-100 text-rose-900 font-bold text-xs">❌ Below 70% (${pct}%).<div class="mt-2 flex gap-2"><button onclick="scrollToTopicSelector('${wk.remedyId}')" class="btn-3d btn-pink text-white font-cartoon font-extrabold px-3 py-1 rounded-xl text-xs"><span class="menu-bilingual"><span>📖 Review</span><span class="menu-vi-sub">Ôn lại</span></span></button><button onclick="renderWeeklyTest()" class="btn-3d bg-white text-rose-800 border border-rose-300 font-cartoon font-extrabold px-3 py-1 rounded-xl text-xs"><span class="menu-bilingual"><span>🔁 Retry</span><span class="menu-vi-sub">Thi lại</span></span></button></div></div>`; } }
+
+        function runAdultSpeechCheck() { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { alert('Use Chrome or Edge for speech check.'); return; } const rec = new SR(); rec.lang = 'en-US'; const btn = document.getElementById('ai-mic-btn'), st = document.getElementById('ai-mic-status'); rec.onstart = () => { btn.classList.add('mic-recording'); st.innerText = '🔴 Listening...'; }; rec.onresult = e => { const sp = e.results[0][0].transcript, tg = document.getElementById('ai-target-input').value; const cl = s => s.toLowerCase().replace(/[.,!?]/g, '').trim().split(/\s+/); const tW = cl(tg), sW = cl(sp); let hits = 0, html = ''; tW.forEach(w => { if (sW.includes(w)) { hits++; html += `<span class="px-2 py-0.5 rounded-lg bg-emerald-200 text-emerald-900 font-extrabold text-xs">✓ ${w}</span>`; } else { html += `<span class="px-2 py-0.5 rounded-lg bg-rose-200 text-rose-900 font-extrabold text-xs">✗ ${w}</span>`; } }); const score = Math.round((hits / tW.length) * 100); document.getElementById('ai-eval-box').classList.remove('hidden'); document.getElementById('ai-eval-score').innerText = `Score: ${score}/100`; document.getElementById('ai-eval-heard').innerText = `Heard: "${sp}"`; document.getElementById('ai-eval-words').innerHTML = html; updateStarsUI(10); }; rec.onend = () => { btn.classList.remove('mic-recording'); st.innerText = 'Tap mic & speak'; }; rec.start(); }
+
+        window.onload = async function () {
+            setupPWAManifest(); initEnglishOnlyLookup(); initSwipeGestures();
+            registerAppUpdates();
+            if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) document.getElementById('install-app-label').innerText = 'Installed';
+            updateStarsUI(0); selectKidsAge('3-4', document.querySelector('.kids-age-btn'));
+            renderKidsYT(); initAdultSection();
+            await loadRemoteLessonUpdates();
+            renderKidsChunkUI(); renderKidsYT(); renderAdultChunkTabs(); renderAdultBoard(); renderAdultYT();
+        };
+    </script>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
